@@ -44,6 +44,61 @@ function StudentName({
 	);
 }
 
+/** Shared title + certification line so every design uses identical spacing. */
+function CertificateIntro({
+	tone,
+	titleColor,
+	mutedColor,
+	align = 'center',
+	titleStyle,
+	badge,
+}: {
+	tone: string;
+	titleColor: string;
+	mutedColor: string;
+	align?: 'center' | 'left';
+	titleStyle?: CSSProperties;
+	badge?: string;
+}) {
+	const alignment =
+		align === 'left' ? 'items-start text-left' : 'items-center text-center';
+
+	return (
+		<>
+			<div className={`mt-[8mm] flex flex-col gap-[5px] ${alignment}`}>
+				<Rule color={tone} />
+				<h2
+					className="font-serif text-[36px] font-semibold uppercase tracking-[0.14em]"
+					style={{ color: titleColor, ...titleStyle }}
+				>
+					Certificate of Completion
+				</h2>
+				<p
+					className="text-[11px] uppercase tracking-[0.16em]"
+					style={{ color: mutedColor }}
+				>
+					Barbering · Professional Training
+				</p>
+				{badge ? (
+					<span
+						className="mt-[4px] rounded-full border px-[10px] py-[3px] text-[8px] font-bold uppercase tracking-[0.2em]"
+						style={{ color: tone, borderColor: `${tone}99` }}
+					>
+						{badge}
+					</span>
+				) : null}
+			</div>
+
+			<p
+				className={`mt-[9mm] text-[13px] tracking-[0.12em] ${alignment}`}
+				style={{ color: mutedColor }}
+			>
+				This is to certify that
+			</p>
+		</>
+	);
+}
+
 function Rule({ color, width = '46mm' }: { color: string; width?: string }) {
 	return (
 		<span
@@ -134,13 +189,13 @@ function FramedMeta({
 			style={{ borderColor }}
 		>
 			<span
-				className="text-[7px] font-semibold uppercase tracking-[0.18em]"
+				className="text-[9px] font-semibold uppercase tracking-[0.16em]"
 				style={{ color, opacity: 0.8 }}
 			>
 				{label}
 			</span>
 			<span
-				className="text-[10.5px] font-semibold tracking-[0.03em]"
+				className="text-[12.5px] font-semibold tracking-[0.03em]"
 				style={{ color }}
 			>
 				{value}
@@ -165,11 +220,11 @@ function AcademyMark({
 			<img
 				src={Logo}
 				alt=""
-				className="h-[17mm] w-auto"
+				className="h-[20mm] w-auto"
 				style={filter ? { filter } : undefined}
 			/>
 			<span
-				className="text-[8px] font-bold uppercase tracking-[0.3em]"
+				className="text-[10px] font-bold uppercase tracking-[0.24em]"
 				style={{ color: tone }}
 			>
 				Unicorn Barber Training Academy
@@ -209,13 +264,13 @@ function MetaItem({
 	return (
 		<div className="flex flex-col gap-[3px]">
 			<span
-				className="text-[7.5px] font-semibold uppercase tracking-[0.2em]"
+				className="text-[9px] font-semibold uppercase tracking-[0.18em]"
 				style={{ color: labelColor }}
 			>
 				{label}
 			</span>
 			<span
-				className="text-[11px] font-semibold tracking-[0.03em]"
+				className="text-[12.5px] font-semibold tracking-[0.03em]"
 				style={{ color: valueColor }}
 			>
 				{value}
@@ -235,9 +290,9 @@ function SignatureLine({
 }) {
 	return (
 		<div className="flex flex-col items-center text-center">
-			<span className="block h-px w-[44mm]" style={{ background: lineColor }} />
+			<span className="block h-px w-[50mm]" style={{ background: lineColor }} />
 			<span
-				className="mt-[4px] text-[8px] font-semibold uppercase tracking-[0.18em]"
+				className="mt-[5px] text-[10px] font-semibold uppercase tracking-[0.18em]"
 				style={{ color: tone }}
 			>
 				{label}
@@ -249,20 +304,18 @@ function SignatureLine({
 function CourseCopy({
 	data,
 	className,
+	style,
 }: {
 	data: CertificateSampleData;
 	className: string;
+	style?: CSSProperties;
 }) {
 	return (
-		<p className={className}>
+		<p className={className} style={style}>
 			has successfully completed the{' '}
-			<strong className="font-semibold">{data.programTitle}</strong>, a{' '}
-			<strong className="font-semibold">{data.duration}</strong> course covering
-			barbering foundations, hygiene and infection control, consultation,
-			cutting, fading, shaving, beard design and professional barbering
-			practice, in the{' '}
-			<strong className="font-semibold">{data.batchName}</strong> at Unicorn
-			Barber Training Academy.
+			<strong className="font-semibold">{data.programTitle}</strong> — a{' '}
+			<strong className="font-semibold">{data.duration}</strong> professional
+			barbering course — at Unicorn Barber Training Academy.
 		</p>
 	);
 }
@@ -281,28 +334,18 @@ function BlackGoldCertificate({ data }: { data: CertificateSampleData }) {
 			<div className="pointer-events-none absolute inset-[5mm] border-[1.6px] border-[#e7c36a]" />
 			<div className="pointer-events-none absolute inset-[8mm] border border-[#e7c36a]/40" />
 
-			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[16mm] pb-[13mm] text-center">
+			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[18mm] pb-[15mm] text-center">
 				<AcademyMark tone="#e7c36a" />
 
-				<div className="mt-[6mm] flex flex-col items-center gap-[5px]">
-					<Rule color="#e7c36a" />
-					<h2
-						className="font-serif text-[29px] font-semibold uppercase tracking-[0.13em]"
-						style={foilText('#f4d98f', '#a97c2e')}
-					>
-						Certificate of Completion
-					</h2>
-					<p className="text-[10px] uppercase tracking-[0.18em] text-[#cfc6b4]">
-						Barbering · Professional Training
-					</p>
-				</div>
-
-				<p className="mt-[6mm] text-[11px] tracking-[0.08em] text-[#cfc6b4]">
-					This is to certify that
-				</p>
+				<CertificateIntro
+					tone="#e7c36a"
+					titleColor="#f4d98f"
+					mutedColor="#cfc6b4"
+					titleStyle={foilText('#f4d98f', '#a97c2e')}
+				/>
 				<StudentName
 					name={data.studentName}
-					className="mt-[2mm] text-[38px] text-[#fffaf0]"
+					className="mt-[2mm] text-[54px] text-[#fffaf0]"
 				/>
 				<span
 					className="mt-[3px] block h-px w-[96mm]"
@@ -314,9 +357,9 @@ function BlackGoldCertificate({ data }: { data: CertificateSampleData }) {
 
 				<CourseCopy
 					data={data}
-					className="mt-[5mm] max-w-[190mm] text-[12px] leading-[1.7] text-[#ded6c6]"
+					className="mt-[8mm] max-w-[190mm] text-[15px] leading-[1.9] text-[#ded6c6]"
 				/>
-				<div className="mt-[4mm] flex justify-center">
+				<div className="mt-[6mm] flex justify-center">
 					<OrnateDivider color="#e7c36a" width="54mm" />
 				</div>
 
@@ -368,34 +411,27 @@ function IvoryGoldCertificate({ data }: { data: CertificateSampleData }) {
 			<div className="pointer-events-none absolute inset-[6mm] border border-[#a67c2e]" />
 			<div className="pointer-events-none absolute inset-[9mm] border border-[#a67c2e]/45" />
 
-			<div className="relative flex h-full flex-col items-center px-[19mm] pt-[15mm] pb-[12mm] text-center">
+			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[18mm] pb-[15mm] text-center">
 				<AcademyMark tone="#6f5320" filter="brightness(0.72) sepia(0.35)" />
 
-				<div className="mt-[5mm] flex flex-col items-center gap-[4px]">
-					<h2
-						className="font-serif text-[28px] font-semibold uppercase tracking-[0.1em]"
-						style={{ color: '#3a2c17' }}
-					>
-						Certificate of Completion
-					</h2>
-					<p className="text-[9.5px] uppercase tracking-[0.2em] text-[#7a6a4f]">
-						This certifies that
-					</p>
-					<OrnateDivider color="#a67c2e" width="38mm" />
-				</div>
+				<CertificateIntro
+					tone="#a67c2e"
+					titleColor="#3a2c17"
+					mutedColor="#7a6a4f"
+				/>
 
 				<StudentName
 					name={data.studentName}
-					className="mt-[5mm] text-[38px] text-[#2b2418]"
+					className="mt-[2mm] text-[54px] text-[#2b2418]"
 				/>
 				<span className="mt-[3px] block h-px w-[92mm] bg-[#a67c2e]" />
 
 				<CourseCopy
 					data={data}
-					className="mt-[5mm] max-w-[190mm] text-[12px] leading-[1.7] text-[#5a4f3c]"
+					className="mt-[8mm] max-w-[190mm] text-[15px] leading-[1.9] text-[#5a4f3c]"
 				/>
 
-				<div className="mt-[5mm] flex justify-center">
+				<div className="mt-[6mm] flex justify-center">
 					<OrnateDivider color="#a67c2e" width="52mm" />
 				</div>
 
@@ -447,38 +483,25 @@ function NavyGoldCertificate({ data }: { data: CertificateSampleData }) {
 			<div className="absolute inset-y-0 left-[9mm] w-px bg-[#d9b66a]/50" />
 			<div className="pointer-events-none absolute inset-[6mm] border border-[#d9b66a]/50" />
 
-			<div className="relative flex h-full flex-col pl-[28mm] pr-[18mm] pt-[15mm] pb-[12mm]">
+			<div className="relative flex h-full flex-col pl-[28mm] pr-[18mm] pt-[18mm] pb-[15mm]">
 				<AcademyMark tone="#d9b66a" align="left" />
 
-				<div className="mt-[6mm] flex flex-col items-start gap-[5px]">
-					<h2
-						className="font-serif text-[31px] font-semibold uppercase leading-[1.05] tracking-[0.08em]"
-						style={foilText('#f4dfad', '#9a7430')}
-					>
-						Certificate
-						<br />
-						of Completion
-					</h2>
-					<div className="flex justify-start">
-						<OrnateDivider color="#d9b66a" width="62mm" />
-					</div>
-					<p className="text-[9.5px] uppercase tracking-[0.2em] text-[#aebfd2]">
-						Barbering · Professional Training
-					</p>
-				</div>
-
-				<p className="mt-[6mm] text-[10.5px] tracking-[0.1em] text-[#aebfd2]">
-					This is to certify that
-				</p>
+				<CertificateIntro
+					tone="#d9b66a"
+					titleColor="#f4dfad"
+					mutedColor="#aebfd2"
+					align="left"
+					titleStyle={foilText('#f4dfad', '#9a7430')}
+				/>
 				<StudentName
 					name={data.studentName}
-					className="mt-[2mm] text-[37px] text-[#fffaf0]"
+					className="mt-[2mm] text-[54px] text-[#fffaf0]"
 				/>
 				<span className="mt-[3px] block h-px w-[88mm] bg-[#d9b66a]" />
 
 				<CourseCopy
 					data={data}
-					className="mt-[5mm] max-w-[188mm] text-[11.5px] leading-[1.65] text-[#cbd6e2] text-left"
+					className="mt-[8mm] max-w-[188mm] text-[15px] leading-[1.9] text-[#cbd6e2] text-left"
 				/>
 
 				<div className="mt-auto grid w-full grid-cols-3 items-end gap-[6mm] [&>*:first-child]:order-2 [&>*:nth-child(2)]:order-3 [&>*:nth-child(3)]:order-1">
@@ -528,37 +551,27 @@ function EmeraldGoldCertificate({ data }: { data: CertificateSampleData }) {
 			<div className="pointer-events-none absolute inset-[6mm] border border-[#d9b66a]/70" />
 			<div className="pointer-events-none absolute inset-[9mm] border border-[#d9b66a]/35" />
 
-			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[16mm] pb-[13mm] text-center">
+			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[18mm] pb-[15mm] text-center">
 				<AcademyMark tone="#d9b66a" />
 
-				<div className="mt-[6mm] flex flex-col items-center gap-[4px]">
-					<Rule color="#d9b66a" />
-					<h2
-						className="font-serif text-[28px] font-semibold uppercase tracking-[0.12em]"
-						style={foilText('#f4dfad', '#9a7430')}
-					>
-						Certificate of Completion
-					</h2>
-					<p className="text-[9.5px] uppercase tracking-[0.2em] text-[#bcd2c4]">
-						Barbering · Professional Training
-					</p>
-				</div>
-
-				<p className="mt-[6mm] text-[10.5px] tracking-[0.1em] text-[#bcd2c4]">
-					This is to certify that
-				</p>
+				<CertificateIntro
+					tone="#d9b66a"
+					titleColor="#f4dfad"
+					mutedColor="#bcd2c4"
+					titleStyle={foilText('#f4dfad', '#9a7430')}
+				/>
 				<StudentName
 					name={data.studentName}
-					className="mt-[2mm] text-[38px] text-[#fffdf6]"
+					className="mt-[2mm] text-[54px] text-[#fffdf6]"
 				/>
 				<span className="mt-[3px] block h-px w-[94mm] bg-[#d9b66a]" />
 
 				<CourseCopy
 					data={data}
-					className="mt-[5mm] max-w-[190mm] text-[11.5px] leading-[1.7] text-[#dbe8df]"
+					className="mt-[8mm] max-w-[190mm] text-[15px] leading-[1.9] text-[#dbe8df]"
 				/>
 
-				<div className="mt-[4mm] flex justify-center">
+				<div className="mt-[6mm] flex justify-center">
 					<OrnateDivider color="#d9b66a" width="50mm" />
 				</div>
 
@@ -609,25 +622,19 @@ function BurgundyCreamCertificate({ data }: { data: CertificateSampleData }) {
 			<div className="pointer-events-none absolute inset-[6mm] border border-[#d9b06a]/70" />
 			<div className="pointer-events-none absolute inset-[9mm] border border-[#d9b06a]/35" />
 
-			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[16mm] pb-[13mm] text-center">
+			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[18mm] pb-[15mm] text-center">
 				<AcademyMark tone="#e6c48a" />
 
-				<div className="mt-[5mm] flex flex-col items-center gap-[4px]">
-					<h2
-						className="font-serif text-[29px] font-semibold uppercase tracking-[0.1em]"
-						style={foilText('#f6e3c4', '#9a6a3a')}
-					>
-						Certificate of Completion
-					</h2>
-					<OrnateDivider color="#d9b06a" width="40mm" />
-					<p className="text-[9.5px] uppercase tracking-[0.2em] text-[#e2c6b0]">
-						This certifies that
-					</p>
-				</div>
+				<CertificateIntro
+					tone="#d9b06a"
+					titleColor="#f6e3c4"
+					mutedColor="#e2c6b0"
+					titleStyle={foilText('#f6e3c4', '#9a6a3a')}
+				/>
 
 				<StudentName
 					name={data.studentName}
-					className="mt-[5mm] text-[38px] text-[#fff7e8]"
+					className="mt-[2mm] text-[54px] text-[#fff7e8]"
 				/>
 				<span
 					className="mt-[3px] block h-px w-[96mm]"
@@ -639,10 +646,10 @@ function BurgundyCreamCertificate({ data }: { data: CertificateSampleData }) {
 
 				<CourseCopy
 					data={data}
-					className="mt-[5mm] max-w-[190mm] text-[11.5px] leading-[1.7] text-[#f0dcc8]"
+					className="mt-[8mm] max-w-[190mm] text-[15px] leading-[1.9] text-[#f0dcc8]"
 				/>
 
-				<div className="mt-[5mm] flex justify-center">
+				<div className="mt-[6mm] flex justify-center">
 					<OrnateDivider color="#d9b06a" width="52mm" />
 				</div>
 
@@ -693,38 +700,26 @@ function WhiteGoldCertificate({ data }: { data: CertificateSampleData }) {
 			<div className="pointer-events-none absolute inset-[6mm] border border-[#b8934f]" />
 			<div className="pointer-events-none absolute inset-[9mm] border border-[#b8934f]/40" />
 
-			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[16mm] pb-[13mm] text-center">
+			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[18mm] pb-[15mm] text-center">
 				<AcademyMark tone="#7a5f2e" filter="brightness(0.7) sepia(0.4)" />
 
-				<div className="mt-[6mm] flex flex-col items-center gap-[4px]">
-					<Rule color="#b8934f" />
-					<h2
-						className="font-serif text-[28px] font-semibold uppercase tracking-[0.12em]"
-						style={{ color: '#22201c' }}
-					>
-						Certificate of Completion
-					</h2>
-					<p className="text-[9.5px] uppercase tracking-[0.2em] text-[#8a8274]">
-						Barbering · Professional Training
-					</p>
-					<OrnateDivider color="#b8934f" width="40mm" />
-				</div>
-
-				<p className="mt-[6mm] text-[10.5px] tracking-[0.1em] text-[#8a8274]">
-					This is to certify that
-				</p>
+				<CertificateIntro
+					tone="#b8934f"
+					titleColor="#22201c"
+					mutedColor="#8a8274"
+				/>
 				<StudentName
 					name={data.studentName}
-					className="mt-[2mm] text-[38px] text-[#1c1a17]"
+					className="mt-[2mm] text-[54px] text-[#1c1a17]"
 				/>
 				<span className="mt-[3px] block h-px w-[94mm] bg-[#b8934f]" />
 
 				<CourseCopy
 					data={data}
-					className="mt-[5mm] max-w-[190mm] text-[11.5px] leading-[1.7] text-[#5f5a50]"
+					className="mt-[8mm] max-w-[190mm] text-[15px] leading-[1.9] text-[#5f5a50]"
 				/>
 
-				<div className="mt-[4mm] flex justify-center">
+				<div className="mt-[6mm] flex justify-center">
 					<OrnateDivider color="#b8934f" width="50mm" />
 				</div>
 
@@ -782,35 +777,24 @@ function FormalDiplomaCertificate({ data }: { data: CertificateSampleData }) {
 				style={{ borderColor: `${ink}77` }}
 			/>
 
-			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[15mm] pb-[12mm] text-center">
+			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[18mm] pb-[15mm] text-center">
 				<AcademyMark tone={ink} filter="grayscale(1)" />
 
-				<div className="mt-[5mm] flex flex-col items-center gap-[4px]">
-					<h2
-						className="font-serif text-[27px] font-semibold uppercase tracking-[0.14em]"
-						style={{ fontFamily: 'Georgia, serif', color: ink }}
-					>
-						Certificate of Completion
-					</h2>
-					<OrnateDivider color={ink} width="44mm" />
-					<p className="text-[9px] uppercase tracking-[0.22em] text-[#6a6a6a]">
-						This is to certify that
-					</p>
-				</div>
+				<CertificateIntro tone={ink} titleColor={ink} mutedColor="#6a6a6a" />
 
 				<StudentName
 					name={data.studentName}
-					className="mt-[5mm] text-[37px]"
+					className="mt-[2mm] text-[54px]"
 					style={{ color: '#1a1a1a' }}
 				/>
 				<span className="mt-[3px] block h-px w-[92mm] bg-[#2b2b2b]" />
 
 				<CourseCopy
 					data={data}
-					className="mt-[5mm] max-w-[190mm] text-[11.5px] leading-[1.7] text-[#4a4a4a]"
+					className="mt-[8mm] max-w-[190mm] text-[15px] leading-[1.9] text-[#4a4a4a]"
 				/>
 
-				<div className="mt-[4mm] flex justify-center">
+				<div className="mt-[6mm] flex justify-center">
 					<OrnateDivider color={ink} width="50mm" />
 				</div>
 
@@ -855,43 +839,29 @@ function LaurelAwardCertificate({ data }: { data: CertificateSampleData }) {
 			<div className="pointer-events-none absolute inset-[6mm] border border-[#e3c274]/80" />
 			<div className="pointer-events-none absolute inset-[9mm] border border-[#e3c274]/35" />
 
-			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[15mm] pb-[12mm] text-center">
+			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[18mm] pb-[15mm] text-center">
 				<AcademyMark tone={gold} />
 
-				<div className="mt-[5mm] flex flex-col items-center gap-[4px]">
-					<h2
-						className="font-serif text-[28px] font-semibold uppercase tracking-[0.12em]"
-						style={foilText('#fff0c4', '#9a7430')}
-					>
-						Certificate of Completion
-					</h2>
-					<p className="text-[9.5px] uppercase tracking-[0.2em] text-[#bcd2c4]">
-						Barbering · Professional Training
-					</p>
-					<span
-						className="rounded-full border px-[10px] py-[3px] text-[8px] font-bold uppercase tracking-[0.2em]"
-						style={{ color: gold, borderColor: `${gold}99` }}
-					>
-						Award of Excellence
-					</span>
-				</div>
-
-				<p className="mt-[5mm] text-[10.5px] tracking-[0.1em] text-[#bcd2c4]">
-					This is to certify that
-				</p>
+				<CertificateIntro
+					tone={gold}
+					titleColor="#fff0c4"
+					mutedColor="#bcd2c4"
+					titleStyle={foilText('#fff0c4', '#9a7430')}
+					badge="Award of Excellence"
+				/>
 				<StudentName
 					name={data.studentName}
-					className="mt-[2mm] text-[37px] text-[#fffaf0]"
+					className="mt-[2mm] text-[54px] text-[#fffaf0]"
 					style={{ textShadow: '0 0 18px rgba(227,194,116,0.25)' }}
 				/>
 				<span className="mt-[3px] block h-px w-[94mm] bg-[#e3c274]" />
 
 				<CourseCopy
 					data={data}
-					className="mt-[5mm] max-w-[190mm] text-[11.5px] leading-[1.7] text-[#dbe8df]"
+					className="mt-[8mm] max-w-[190mm] text-[15px] leading-[1.9] text-[#dbe8df]"
 				/>
 
-				<div className="mt-[4mm] flex justify-center">
+				<div className="mt-[6mm] flex justify-center">
 					<OrnateDivider color={gold} width="52mm" />
 				</div>
 
@@ -928,7 +898,235 @@ function LaurelAwardCertificate({ data }: { data: CertificateSampleData }) {
 	);
 }
 
+type ResearchDesignId =
+	| 'dotted-minimal'
+	| 'gold-rope'
+	| 'art-deco'
+	| 'vintage-scroll';
+
+const RESEARCH_THEMES: Record<
+	ResearchDesignId,
+	{
+		bg: string;
+		title: string;
+		ink: string;
+		muted: string;
+		accent: string;
+		watermark: number;
+		logoFilter?: string;
+	}
+> = {
+	'dotted-minimal': {
+		bg: 'linear-gradient(180deg, #ffffff 0%, #fbfbf9 100%)',
+		title: '#1c1c1c',
+		ink: '#232323',
+		muted: '#6b655b',
+		accent: '#8c6b2f',
+		watermark: 0.04,
+	},
+	'gold-rope': {
+		bg: 'linear-gradient(145deg, #fffdf7 0%, #f6efdc 100%)',
+		title: '#2b2418',
+		ink: '#2b2418',
+		muted: '#6f624b',
+		accent: '#a67c2e',
+		watermark: 0.05,
+	},
+	'art-deco': {
+		bg: 'linear-gradient(145deg, #f7f7f5 0%, #ecece8 100%)',
+		title: '#16212b',
+		ink: '#1f2933',
+		muted: '#5d6670',
+		accent: '#9a7b3f',
+		watermark: 0.04,
+	},
+	'vintage-scroll': {
+		bg: 'linear-gradient(160deg, #3b2a20 0%, #5a3c2a 55%, #3b2a20 100%)',
+		title: '#f6e3c4',
+		ink: '#f7ecdc',
+		muted: '#d8c1a8',
+		accent: '#d9b06a',
+		watermark: 0.06,
+	},
+};
+
+function ResearchBorder({
+	variant,
+	color,
+}: {
+	variant: ResearchDesignId;
+	color: string;
+}) {
+	if (variant === 'dotted-minimal') {
+		return (
+			<>
+				<div
+					className="pointer-events-none absolute inset-[6mm] border-2 border-dashed"
+					style={{ borderColor: color }}
+				/>
+				<div
+					className="pointer-events-none absolute inset-[10mm] border"
+					style={{ borderColor: `${color}66` }}
+				/>
+			</>
+		);
+	}
+
+	if (variant === 'gold-rope') {
+		return (
+			<>
+				<div
+					className="pointer-events-none absolute inset-[5mm] border-[3px] double"
+					style={{ borderColor: color }}
+				/>
+				<div
+					className="pointer-events-none absolute inset-[8mm] border border-dotted"
+					style={{ borderColor: `${color}88` }}
+				/>
+				<div
+					className="pointer-events-none absolute inset-[11mm] border"
+					style={{ borderColor: `${color}55` }}
+				/>
+			</>
+		);
+	}
+
+	if (variant === 'art-deco') {
+		return (
+			<>
+				<div
+					className="pointer-events-none absolute inset-[5mm] border-2"
+					style={{ borderColor: color }}
+				/>
+				<div
+					className="pointer-events-none absolute inset-[9mm] border"
+					style={{ borderColor: `${color}66` }}
+				/>
+				{[
+					'top-[5mm] left-[5mm] border-t-4 border-l-4',
+					'top-[5mm] right-[5mm] border-t-4 border-r-4',
+					'bottom-[5mm] left-[5mm] border-b-4 border-l-4',
+					'bottom-[5mm] right-[5mm] border-b-4 border-r-4',
+				].map((position) => (
+					<span
+						key={position}
+						className={`pointer-events-none absolute h-[14mm] w-[14mm] ${position}`}
+						style={{ borderColor: color }}
+					/>
+				))}
+			</>
+		);
+	}
+
+	return (
+		<>
+			<div
+				className="pointer-events-none absolute inset-[5mm] border-[1.6px]"
+				style={{ borderColor: color }}
+			/>
+			<div
+				className="pointer-events-none absolute inset-[8mm] border"
+				style={{ borderColor: `${color}77` }}
+			/>
+			<div
+				className="pointer-events-none absolute inset-[11mm] border border-dotted"
+				style={{ borderColor: `${color}44` }}
+			/>
+		</>
+	);
+}
+
+function ResearchCertificate({
+	variant,
+	data,
+}: {
+	variant: ResearchDesignId;
+	data: CertificateSampleData;
+}) {
+	const theme = RESEARCH_THEMES[variant];
+
+	return (
+		<div
+			className={`${ROOT}`}
+			style={{ ...ROOT_STYLE, background: theme.bg, color: theme.ink }}
+		>
+			<Watermark opacity={theme.watermark} filter={theme.logoFilter} />
+			<ResearchBorder variant={variant} color={theme.accent} />
+
+			<div className="relative flex h-full flex-col items-center px-[20mm] pt-[18mm] pb-[15mm] text-center">
+				<AcademyMark
+					tone={theme.accent}
+					filter={variant === 'gold-rope' ? 'brightness(0.85)' : undefined}
+				/>
+
+				<CertificateIntro
+					tone={theme.accent}
+					titleColor={theme.title}
+					mutedColor={theme.muted}
+				/>
+				<StudentName
+					name={data.studentName}
+					className="mt-[2mm] text-[54px]"
+					style={{ color: theme.title }}
+				/>
+				<span
+					className="mt-[3px] block h-px w-[92mm]"
+					style={{ background: theme.accent }}
+				/>
+
+				<CourseCopy
+					data={data}
+					className="mt-[8mm] max-w-[190mm] text-[15px] leading-[1.9]"
+					style={{ color: theme.ink }}
+				/>
+
+				<div className="mt-[6mm] flex justify-center">
+					<OrnateDivider color={theme.accent} width="50mm" />
+				</div>
+
+				<div className="mt-auto grid w-full grid-cols-3 items-end gap-[6mm] [&>*:first-child]:order-2 [&>*:nth-child(2)]:order-3 [&>*:nth-child(3)]:order-1">
+					<div className="flex flex-col items-center gap-[6px] text-center">
+						<FramedMeta
+							label="Certificate no."
+							value={data.certificateNo}
+							color={theme.ink}
+							borderColor={`${theme.accent}66`}
+						/>
+						<FramedMeta
+							label="Issued"
+							value={data.issuedAt}
+							color={theme.ink}
+							borderColor={`${theme.accent}66`}
+						/>
+						<Verification url={data.verifyUrl} tone={theme.accent} />
+					</div>
+
+					<SignatureLine
+						label="Chairman"
+						tone={theme.accent}
+						lineColor={`${theme.accent}66`}
+					/>
+					<SignatureLine
+						label="Manager"
+						tone={theme.accent}
+						lineColor={`${theme.accent}66`}
+					/>
+				</div>
+			</div>
+		</div>
+	);
+}
+
 export function CertificateArtwork({ design, data }: ArtworkProps) {
+	if (
+		design === 'dotted-minimal' ||
+		design === 'gold-rope' ||
+		design === 'art-deco' ||
+		design === 'vintage-scroll'
+	) {
+		return <ResearchCertificate variant={design} data={data} />;
+	}
+
 	if (design === 'formal-diploma') {
 		return <FormalDiplomaCertificate data={data} />;
 	}

@@ -6,7 +6,11 @@ export type CertificateDesignId =
 	| 'burgundy-cream'
 	| 'white-gold'
 	| 'formal-diploma'
-	| 'laurel-award';
+	| 'laurel-award'
+	| 'dotted-minimal'
+	| 'gold-rope'
+	| 'art-deco'
+	| 'vintage-scroll';
 
 export type CertificateSampleData = {
 	studentName: string;
@@ -42,4 +46,8 @@ export const CERTIFICATE_DESIGNS: CertificateDesignMeta[] = [
 	{ id: 'white-gold', name: 'White & Gold' },
 	{ id: 'formal-diploma', name: 'Formal Diploma' },
 	{ id: 'laurel-award', name: 'Laurel Award' },
+	{ id: 'dotted-minimal', name: 'Dotted Minimal' },
+	{ id: 'gold-rope', name: 'Gold Rope' },
+	{ id: 'art-deco', name: 'Art Deco' },
+	{ id: 'vintage-scroll', name: 'Vintage Scroll' },
 ];
