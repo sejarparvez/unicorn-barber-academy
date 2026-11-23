@@ -29,14 +29,18 @@ export default function ProgramCurriculum({ program }: { program: Program }) {
 							description={program.description}
 						/>
 
-						<ol className="mt-10 space-y-4">
-							{program.curriculum.map((module, index) => (
+						<ol className="mt-10 list-none space-y-4">
+							{program.curriculum.map((module) => (
 								<li
 									key={module.title}
 									className="group flex gap-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/35 hover:bg-primary/[0.02]"
 								>
-									<span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/5 font-semibold text-[11px] text-primary tabular-nums">
-										{String(index + 1).padStart(2, '0')}
+									<span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/5 text-primary transition-colors group-hover:border-primary/50 group-hover:bg-primary/10">
+										<IconCheck
+											className="size-4 shrink-0"
+											stroke={1.8}
+											aria-hidden="true"
+										/>
 									</span>
 									<div>
 										<h3 className="font-semibold text-base text-foreground tracking-tight transition-colors group-hover:text-primary">
