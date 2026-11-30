@@ -1,8 +1,10 @@
 import {
+	IconCalendarEvent,
 	IconEye,
 	IconEyeOff,
 	IconPencil,
 	IconTrash,
+	IconUserPlus,
 } from '@tabler/icons-react';
 import { Link, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -25,6 +27,7 @@ import {
 	deleteBatch,
 	setBatchHidden,
 } from '@/server/admin/batches';
+import { promoteNextWaitlisted } from '@/server/admin/enrollments';
 import {
 	SortableHeader,
 	type SortColumn,
@@ -127,6 +130,29 @@ function BatchRow({ batch }: { batch: AdminBatchSummary }) {
 		}
 	}
 
+	async function promoteNext() {
+		setIsPending(true);
+		try {
+			const result = await promoteNextWaitlisted({
+				data: { batchId: batch.id },
+			});
+			if (result) {
+				await router.invalidate();
+				toast.success(`Promoted ${result.admissionNo}.`);
+			} else {
+				toast.info('No eligible waitlisted applicant or the batch is full.');
+			}
+		} catch (error) {
+			toast.error(
+				error instanceof Error
+					? error.message
+					: 'Could not promote an applicant.',
+			);
+		} finally {
+			setIsPending(false);
+		}
+	}
+
 	async function handleDelete() {
 		setIsPending(true);
 		try {
@@ -180,6 +206,36 @@ function BatchRow({ batch }: { batch: AdminBatchSummary }) {
 			</td>
 			<td className="px-4 py-4" data-label="Actions">
 				<div className="flex items-center justify-end gap-1">
+					<Button
+						variant="outline"
+						size="icon-sm"
+						render={
+							<Link
+								to="/dashboard/batches/$batchId/attendance"
+								params={{ batchId: batch.id }}
+							/>
+						}
+						aria-label="Attendance register"
+						title="Attendance register"
+					>
+						<IconCalendarEvent stroke={1.75} />
+					</Button>
+
+					<Button
+						variant="outline"
+						size="icon-sm"
+						disabled={
+							isPending ||
+							batch.status === 'completed' ||
+							batch.status === 'cancelled'
+						}
+						onClick={() => void promoteNext()}
+						aria-label="Promote next waitlisted applicant"
+						title="Promote next waitlisted applicant"
+					>
+						<IconUserPlus stroke={1.75} />
+					</Button>
+
 					<Button
 						variant="outline"
 						size="sm"

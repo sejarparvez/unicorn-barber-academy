@@ -5,6 +5,8 @@ import type { EnrollmentStatus } from '@/components/pages/enroll/types';
 import type { ProgramBatch } from '@/components/pages/programs/types';
 import { ensureSession } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
+import { SITE } from '@/lib/site';
+import { escapeHtml, sendMail } from '@/server/mail';
 import type { Prisma } from '../../prisma/generated/prisma/client';
 import { assertProgramVisible } from './guards';
 import { rateLimit } from './rate-limit';
@@ -159,7 +161,7 @@ export const applyToBatch = createServerFn({ method: 'POST' })
 		const session = await ensureSession();
 		rateLimit('apply-to-batch', 10, 60_000);
 
-		return withTransactionRetry(() =>
+		const enrollment = await withTransactionRetry(() =>
 			db.$transaction(
 				async (tx) => {
 					const batch = await tx.batch.findFirst({
@@ -170,7 +172,7 @@ export const applyToBatch = createServerFn({ method: 'POST' })
 						},
 						include: {
 							...BATCH_INCLUDE,
-							program: { select: { hidden: true } },
+							program: { select: { hidden: true, price: true, title: true } },
 						},
 					});
 
@@ -200,6 +202,7 @@ export const applyToBatch = createServerFn({ method: 'POST' })
 							userId: session.user.id,
 							batchId: batch.id,
 							status: 'applied',
+							agreedPrice: batch.program.price,
 							fullName: data.fullName,
 							fatherName: data.fatherName,
 							motherName: data.motherName,
@@ -235,9 +238,33 @@ export const applyToBatch = createServerFn({ method: 'POST' })
 						select: { id: true },
 					});
 
-					return { id: enrollment.id };
+					return {
+						id: enrollment.id,
+						programTitle: batch.program.title,
+						batchName: batch.name,
+					};
 				},
 				{ isolationLevel: 'Serializable' },
 			),
 		);
+
+		const sent = await sendMail({
+			to: session.user.email,
+			subject: `We've received your application | ${SITE.name}`,
+			html: [
+				`<p>Hi ${escapeHtml(session.user.name || 'there')},</p>`,
+				`<p>Your application for <strong>${escapeHtml(enrollment.programTitle)}</strong> — ${escapeHtml(enrollment.batchName)} batch — has been received.</p>`,
+				'<p>What happens next:</p>',
+				'<ol><li>Admissions reviews your application.</li><li>You will get an email with the decision.</li><li>If accepted, you can pay your fee and prepare for the first class.</li></ol>',
+				`<p>Reference: <strong>${enrollment.id}</strong></p>`,
+				`<p><a href="${SITE.url}/dashboard/my-programs">Track your application</a></p>`,
+			].join(''),
+		});
+		if (!sent) {
+			console.error(
+				`[enrollments] Could not send application receipt to ${session.user.email}.`,
+			);
+		}
+
+		return enrollment;
 	});

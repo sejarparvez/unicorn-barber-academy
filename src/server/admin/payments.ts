@@ -2,12 +2,15 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { paymentSchema } from '@/components/pages/dashboard/payments/schemas';
 import {
+	PAYMENT_METHODS,
 	type PaymentRecord,
 	type PaymentTotals,
 	paymentTotals,
 } from '@/components/pages/payments/types';
 import { ensureAdmin } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
+import { enrollmentBalance, remainingRefundable } from '@/lib/pricing';
+import { logAudit } from '@/server/audit';
 import type { Prisma } from '../../../prisma/generated/prisma/client';
 import { summarizeFinances } from '../payment-totals';
 
@@ -35,6 +38,7 @@ export type AdminPayment = PaymentRecord & {
 	programTitle: string;
 	batchName: string;
 	recordedByName: string | null;
+	refundedAmount: number;
 };
 
 export type AdminPaymentStats = {
@@ -53,6 +57,7 @@ function toAdminPayment(row: PaymentRow): AdminPayment {
 	return {
 		id: row.id,
 		amount: row.amount,
+		refundedAmount: row.refundedAmount,
 		method: row.method,
 		reference: row.reference,
 		note: row.note,
@@ -80,8 +85,10 @@ export const getAdminPayments = createServerFn({ method: 'GET' }).handler(
 			db.enrollment.findMany({
 				select: {
 					status: true,
-					batch: { select: { program: { select: { price: true } } } },
+					agreedPrice: true,
+					discountAmount: true,
 					payments: { select: { amount: true } },
+					refunds: { select: { amount: true } },
 				},
 			}),
 		]);
@@ -120,18 +127,25 @@ export const getPaymentFormOptions = createServerFn({ method: 'GET' }).handler(
 			select: {
 				id: true,
 				user: { select: { name: true } },
+				agreedPrice: true,
+				discountAmount: true,
 				batch: {
 					select: {
 						name: true,
-						program: { select: { title: true, price: true } },
+						program: { select: { title: true } },
 					},
 				},
 				payments: { select: { amount: true } },
+				refunds: { select: { amount: true } },
 			},
 		});
 
 		return rows.map((row) => {
-			const totals = paymentTotals(row.batch.program.price, row.payments);
+			const totals = paymentTotals(
+				Math.max(row.agreedPrice - row.discountAmount, 0),
+				row.payments,
+				row.refunds,
+			);
 			const programTitle = row.batch.program.title;
 			const batchName = row.batch.name;
 
@@ -148,6 +162,17 @@ export const getPaymentFormOptions = createServerFn({ method: 'GET' }).handler(
 );
 
 const idSchema = z.object({ id: z.string().trim().min(1) });
+
+const refundSchema = z.object({
+	paymentId: z.string().trim().min(1),
+	amount: z
+		.number()
+		.int('Refund amount must be a whole number.')
+		.min(1, 'Refund must be at least ৳1.'),
+	method: z.enum(PAYMENT_METHODS, { message: 'Choose a refund method.' }),
+	reason: z.string().trim().min(5, 'Please give a reason for the refund.'),
+	reference: z.string().trim().max(120).optional().default(''),
+});
 
 export type EnrollmentPayments = PaymentTotals & {
 	enrollmentId: string;
@@ -170,16 +195,19 @@ export const getEnrollmentPayments = createServerFn({ method: 'GET' })
 				id: true,
 				admissionNo: true,
 				user: { select: { name: true, email: true } },
+				agreedPrice: true,
+				discountAmount: true,
 				batch: {
 					select: {
 						name: true,
-						program: { select: { title: true, price: true } },
+						program: { select: { title: true } },
 					},
 				},
 				payments: {
 					orderBy: { paidAt: 'desc' },
 					include: { recordedBy: { select: { name: true } } },
 				},
+				refunds: { select: { amount: true, paymentId: true, reason: true } },
 			},
 		});
 
@@ -187,11 +215,12 @@ export const getEnrollmentPayments = createServerFn({ method: 'GET' })
 			return null;
 		}
 
-		const totals = paymentTotals(row.batch.program.price, row.payments);
+		const totals = paymentTotals(row.agreedPrice, row.payments, row.refunds);
 
 		const payments: AdminPayment[] = row.payments.map((payment) => ({
 			id: payment.id,
 			amount: payment.amount,
+			refundedAmount: payment.refundedAmount,
 			method: payment.method,
 			reference: payment.reference,
 			note: payment.note,
@@ -224,11 +253,37 @@ export const recordPayment = createServerFn({ method: 'POST' })
 
 		const enrollment = await db.enrollment.findUnique({
 			where: { id: data.enrollmentId },
-			select: { id: true },
+			select: {
+				id: true,
+				status: true,
+				agreedPrice: true,
+				discountAmount: true,
+				payments: { select: { amount: true } },
+				refunds: { select: { amount: true } },
+			},
 		});
 
 		if (!enrollment) {
 			throw new Error('That student enrolment no longer exists.');
+		}
+
+		if (enrollment.status !== 'active' && enrollment.status !== 'completed') {
+			throw new Error(
+				'Payments can only be recorded for active or completed enrolments.',
+			);
+		}
+
+		const balance = enrollmentBalance({
+			agreedPrice: enrollment.agreedPrice,
+			discountAmount: enrollment.discountAmount,
+			payments: enrollment.payments,
+			refunds: enrollment.refunds,
+		});
+
+		if (data.amount > balance && !data.creditReason?.trim()) {
+			throw new Error(
+				`This amount exceeds the balance of ${balance}. Add a credit reason or refund the excess.`,
+			);
 		}
 
 		const payment = await db.payment.create({
@@ -237,7 +292,15 @@ export const recordPayment = createServerFn({ method: 'POST' })
 				amount: data.amount,
 				method: data.method,
 				reference: data.reference.length ? data.reference : null,
-				note: data.note.length ? data.note : null,
+				note:
+					[
+						data.note,
+						data.creditReason?.trim()
+							? `Overpayment reason: ${data.creditReason.trim()}`
+							: '',
+					]
+						.filter(Boolean)
+						.join('\n') || null,
 				paidAt: new Date(`${data.paidAt}T00:00:00.000Z`),
 				recordedById: session.user.id,
 			},
@@ -247,10 +310,108 @@ export const recordPayment = createServerFn({ method: 'POST' })
 		return { id: payment.id };
 	});
 
+export const refundPayment = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => refundSchema.parse(input))
+	.handler(
+		async ({ data }): Promise<{ id: string; refundedAmount: number }> => {
+			const session = await ensureAdmin();
+
+			const refund = await db.$transaction(async (tx) => {
+				const payment = await tx.payment.findUnique({
+					where: { id: data.paymentId },
+					select: {
+						id: true,
+						enrollmentId: true,
+						amount: true,
+						refunds: { select: { amount: true } },
+					},
+				});
+
+				if (!payment) {
+					throw new Error('That payment no longer exists.');
+				}
+
+				const alreadyRefunded = payment.refunds.reduce(
+					(sum, refund) => sum + refund.amount,
+					0,
+				);
+				const remaining = remainingRefundable(payment.amount, payment.refunds);
+				if (data.amount > remaining) {
+					throw new Error(
+						`Only ${remaining} is left to refund against this payment.`,
+					);
+				}
+
+				const refund = await tx.refund.create({
+					data: {
+						enrollmentId: payment.enrollmentId,
+						paymentId: payment.id,
+						amount: data.amount,
+						method: data.method,
+						reason: data.reason,
+						reference: data.reference.length ? data.reference : null,
+						refundedById: session.user.id,
+					},
+					select: { id: true },
+				});
+
+				const refundedAmount = alreadyRefunded + data.amount;
+				await tx.payment.update({
+					where: { id: payment.id },
+					data: { refundedAmount },
+				});
+
+				return { id: refund.id, refundedAmount };
+			});
+
+			await logAudit({
+				actorId: session.user.id,
+				action: 'payment.refunded',
+				entityType: 'payment',
+				entityId: data.paymentId,
+				metadata: { amount: data.amount, reason: data.reason },
+			});
+
+			return refund;
+		},
+	);
+
+/**
+ * Same-day data-entry correction only. Older or already-refunded payments must
+ * use `refundPayment` so the ledger stays intact.
+ */
 export const deletePayment = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => idSchema.parse(input))
 	.handler(async ({ data }): Promise<{ id: string }> => {
-		await ensureAdmin();
+		const session = await ensureAdmin();
 
-		return db.payment.delete({ where: { id: data.id }, select: { id: true } });
+		const payment = await db.payment.findUnique({
+			where: { id: data.id },
+			select: { createdAt: true, refundedAmount: true, amount: true },
+		});
+
+		if (!payment) {
+			throw new Error('That payment no longer exists.');
+		}
+
+		const isSameDay =
+			new Date(payment.createdAt).toDateString() === new Date().toDateString();
+		if (!isSameDay || payment.refundedAmount > 0) {
+			throw new Error('Use a refund instead — this payment cannot be deleted.');
+		}
+
+		const deleted = await db.payment.delete({
+			where: { id: data.id },
+			select: { id: true },
+		});
+
+		await logAudit({
+			actorId: session.user.id,
+			action: 'payment.deleted',
+			entityType: 'payment',
+			entityId: data.id,
+			metadata: { amount: payment.amount, correction: 'same-day' },
+		});
+
+		return deleted;
 	});

@@ -4,6 +4,7 @@ import {
 	IconCash,
 	IconCertificate,
 	IconClipboardList,
+	IconHistory,
 	IconLayoutDashboard,
 	IconMail,
 	IconReceipt,
@@ -51,6 +52,12 @@ const data = {
 					label: 'My programs',
 					to: '/dashboard/my-programs',
 					icon: IconSchool,
+					visibleFor: 'user',
+				},
+				{
+					label: 'Timetable & attendance',
+					to: '/dashboard/learning',
+					icon: IconCalendarEvent,
 					visibleFor: 'user',
 				},
 				{
@@ -126,6 +133,12 @@ const data = {
 					label: 'Enquiries',
 					to: '/dashboard/enquiries',
 					icon: IconMail,
+					visibleFor: 'admin',
+				},
+				{
+					label: 'Audit log',
+					to: '/dashboard/audit',
+					icon: IconHistory,
 					visibleFor: 'admin',
 				},
 			],

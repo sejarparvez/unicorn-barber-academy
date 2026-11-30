@@ -1,4 +1,4 @@
-import { IconTrash } from '@tabler/icons-react';
+import { IconReceiptRefund, IconTrash } from '@tabler/icons-react';
 import { useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -18,8 +18,14 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { formatTaka } from '@/lib/utils';
-import { type AdminPayment, deletePayment } from '@/server/admin/payments';
+import {
+	type AdminPayment,
+	deletePayment,
+	refundPayment,
+} from '@/server/admin/payments';
 import {
 	SortableHeader,
 	type SortColumn,
@@ -113,6 +119,37 @@ function PaymentRow({ payment }: { payment: AdminPayment }) {
 	const router = useRouter();
 	const [isPending, setIsPending] = useState(false);
 	const [confirmOpen, setConfirmOpen] = useState(false);
+	const [refundOpen, setRefundOpen] = useState(false);
+	const [refundAmount, setRefundAmount] = useState(
+		String(payment.amount - payment.refundedAmount),
+	);
+	const [refundReason, setRefundReason] = useState('');
+
+	const remaining = payment.amount - payment.refundedAmount;
+
+	async function handleRefund() {
+		setIsPending(true);
+		try {
+			await refundPayment({
+				data: {
+					paymentId: payment.id,
+					amount: Number(refundAmount),
+					method: 'cash',
+					reason: refundReason,
+				},
+			});
+			setRefundOpen(false);
+			setRefundReason('');
+			await router.invalidate();
+			toast.success('Refund recorded.');
+		} catch (error) {
+			toast.error(
+				error instanceof Error ? error.message : 'Could not record the refund.',
+			);
+		} finally {
+			setIsPending(false);
+		}
+	}
 
 	async function handleDelete() {
 		setIsPending(true);
@@ -173,9 +210,83 @@ function PaymentRow({ payment }: { payment: AdminPayment }) {
 				data-label="Amount"
 			>
 				{formatTaka(payment.amount)}
+				{payment.refundedAmount > 0 ? (
+					<span className="mt-1 block font-normal text-[11px] text-muted-foreground">
+						{formatTaka(payment.refundedAmount)} refunded
+					</span>
+				) : null}
 			</td>
 			<td className="px-4 py-4" data-label="Actions">
 				<div className="flex items-center justify-end">
+					<AlertDialog open={refundOpen} onOpenChange={setRefundOpen}>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							disabled={isPending || remaining <= 0}
+							onClick={() => {
+								setRefundAmount(String(remaining));
+								setRefundOpen(true);
+							}}
+							aria-label="Refund payment"
+							title="Refund payment"
+						>
+							<IconReceiptRefund stroke={1.75} />
+						</Button>
+						<AlertDialogContent>
+							<AlertDialogHeader>
+								<AlertDialogTitle>
+									Refund part of {formatTaka(payment.amount)}?
+								</AlertDialogTitle>
+								<AlertDialogDescription>
+									Up to {formatTaka(remaining)} can be refunded against this
+									payment. The original record is kept for audit.
+								</AlertDialogDescription>
+							</AlertDialogHeader>
+							<div className="flex flex-col gap-3 py-2">
+								<label
+									htmlFor={`refund-amount-${payment.id}`}
+									className="flex flex-col gap-1 text-sm"
+								>
+									Amount (BDT)
+									<Input
+										id={`refund-amount-${payment.id}`}
+										type="number"
+										min={1}
+										max={remaining}
+										value={refundAmount}
+										onChange={(event) => setRefundAmount(event.target.value)}
+									/>
+								</label>
+								<label
+									htmlFor={`refund-reason-${payment.id}`}
+									className="flex flex-col gap-1 text-sm"
+								>
+									Reason
+									<Textarea
+										id={`refund-reason-${payment.id}`}
+										value={refundReason}
+										onChange={(event) => setRefundReason(event.target.value)}
+										placeholder="e.g. student withdrew before the first class"
+									/>
+								</label>
+							</div>
+							<AlertDialogFooter>
+								<AlertDialogCancel disabled={isPending}>
+									Cancel
+								</AlertDialogCancel>
+								<AlertDialogAction
+									disabled={isPending || !refundReason.trim()}
+									onClick={(event) => {
+										event.preventDefault();
+										void handleRefund();
+									}}
+								>
+									Record refund
+								</AlertDialogAction>
+							</AlertDialogFooter>
+						</AlertDialogContent>
+					</AlertDialog>
+
 					<AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
 						<Button
 							variant="ghost"

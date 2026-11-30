@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import type { EnrollmentStatus } from '@/components/pages/enroll/types';
 import { ensureSession } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
+import { enrollmentBalance } from '@/lib/pricing';
 import { interestLabel } from '@/server/admin/enquiries';
 import { summarizeFinances } from './payment-totals';
 
@@ -88,8 +89,10 @@ async function loadAdminOverview(): Promise<AdminOverview> {
 		db.enrollment.findMany({
 			select: {
 				status: true,
-				batch: { select: { program: { select: { price: true } } } },
+				agreedPrice: true,
+				discountAmount: true,
 				payments: { select: { amount: true } },
+				refunds: { select: { amount: true } },
 			},
 		}),
 		db.enrollment.findMany({
@@ -163,13 +166,16 @@ async function loadStudentOverview(userId: string): Promise<StudentOverview> {
 				id: true,
 				status: true,
 				createdAt: true,
+				agreedPrice: true,
+				discountAmount: true,
 				batch: {
 					select: {
 						name: true,
-						program: { select: { title: true, slug: true, price: true } },
+						program: { select: { title: true, slug: true } },
 					},
 				},
 				payments: { select: { amount: true } },
+				refunds: { select: { amount: true } },
 			},
 		}),
 		db.certificate.count({ where: { enrollment: { userId } } }),
@@ -182,11 +188,12 @@ async function loadStudentOverview(userId: string): Promise<StudentOverview> {
 			continue;
 		}
 
-		const paid = enrollment.payments.reduce(
-			(sum, payment) => sum + payment.amount,
-			0,
-		);
-		balance += Math.max(enrollment.batch.program.price - paid, 0);
+		balance += enrollmentBalance({
+			agreedPrice: enrollment.agreedPrice,
+			discountAmount: enrollment.discountAmount,
+			payments: enrollment.payments,
+			refunds: enrollment.refunds,
+		});
 	}
 
 	return {

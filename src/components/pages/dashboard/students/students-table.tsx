@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/format';
@@ -87,9 +88,13 @@ export function StudentsTable({ students }: { students: AdminStudent[] }) {
 											</AvatarFallback>
 										</Avatar>
 										<div className="flex flex-col gap-0.5">
-											<span className="font-medium text-foreground">
+											<Link
+												to="/dashboard/students/$studentId"
+												params={{ studentId: student.id }}
+												className="font-medium text-foreground hover:text-primary"
+											>
 												{student.name}
-											</span>
+											</Link>
 											<span className="text-muted-foreground text-xs">
 												{student.email}
 											</span>

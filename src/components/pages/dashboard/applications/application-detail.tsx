@@ -10,6 +10,7 @@ import { Link, useRouter } from '@tanstack/react-router';
 import { differenceInYears, parseISO } from 'date-fns';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { DiscountPanel } from '@/components/pages/dashboard/discounts/discount-panel';
 import { EnrollmentStatusBadge } from '@/components/pages/enroll/status-badge';
 import type { EnrollmentStatus } from '@/components/pages/enroll/types';
 import {
@@ -29,6 +30,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
 import { formatDate } from '@/lib/format';
 import { formatTaka } from '@/lib/utils';
 import {
@@ -37,6 +39,8 @@ import {
 } from '@/server/admin/enrollments';
 import type { EnrollmentPayments } from '@/server/admin/payments';
 import { actionsFor } from './actions';
+import { HistoryAndNotes } from './history-notes';
+import { LearningPanel } from './learning-panel';
 
 function DataRow({ label, value }: { label: string; value: React.ReactNode }) {
 	return (
@@ -189,14 +193,21 @@ export function ApplicationDetail({
 		status: EnrollmentStatus;
 		label: string;
 	} | null>(null);
+	const [decisionReason, setDecisionReason] = useState('');
 	const actions = actionsFor(application.status);
 
 	const age = differenceInYears(new Date(), parseISO(application.dateOfBirth));
 
-	async function changeStatus(status: EnrollmentStatus, label: string) {
+	async function changeStatus(
+		status: EnrollmentStatus,
+		label: string,
+		reason?: string,
+	) {
 		setIsPending(true);
 		try {
-			await setEnrollmentStatus({ data: { id: application.id, status } });
+			await setEnrollmentStatus({
+				data: { id: application.id, status, reason },
+			});
 			await router.invalidate();
 			toast.success(`Application ${label.toLowerCase()}.`);
 		} catch (error) {
@@ -345,20 +356,43 @@ export function ApplicationDetail({
 										: `The status will change to ${decision?.label?.toLowerCase()} and the student will be notified by email.`}
 								</AlertDialogDescription>
 							</AlertDialogHeader>
+							{(decision?.status === 'rejected' ||
+								decision?.status === 'withdrawn') && (
+								<label
+									htmlFor="decision-reason"
+									className="flex flex-col gap-1"
+								>
+									<span className="text-sm font-medium">Reason</span>
+									<Textarea
+										id="decision-reason"
+										aria-label="Reason for this decision"
+										value={decisionReason}
+										onChange={(event) => setDecisionReason(event.target.value)}
+										placeholder="Recorded in the decision history and sent to the student"
+									/>
+								</label>
+							)}
 							<AlertDialogFooter>
 								<AlertDialogCancel disabled={isPending}>
 									Cancel
 								</AlertDialogCancel>
 								<AlertDialogAction
-									disabled={isPending}
+									disabled={
+										isPending ||
+										((decision?.status === 'rejected' ||
+											decision?.status === 'withdrawn') &&
+											decisionReason.trim().length < 10)
+									}
 									onClick={(event) => {
 										event.preventDefault();
 										if (!decision) {
 											return;
 										}
 										const selected = decision;
+										const reason = decisionReason;
 										setDecision(null);
-										void changeStatus(selected.status, selected.label);
+										setDecisionReason('');
+										void changeStatus(selected.status, selected.label, reason);
 									}}
 								>
 									Confirm {decision?.label?.toLowerCase()}
@@ -368,6 +402,25 @@ export function ApplicationDetail({
 					</AlertDialog>
 				</CardContent>
 			</Card>
+
+			<DiscountPanel
+				enrollmentId={application.id}
+				status={application.status}
+				agreedPrice={application.agreedPrice}
+				discountAmount={application.discountAmount}
+			/>
+
+			{(application.status === 'active' ||
+				application.status === 'completed') &&
+			application.programId ? (
+				<LearningPanel
+					enrollmentId={application.id}
+					programId={application.programId}
+					programTitle={application.programTitle}
+				/>
+			) : null}
+
+			<HistoryAndNotes enrollmentId={application.id} />
 
 			<PaymentsSection application={application} payments={payments} />
 

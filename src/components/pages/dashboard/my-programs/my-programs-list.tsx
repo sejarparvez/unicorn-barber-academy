@@ -95,15 +95,15 @@ export function MyProgramsList({
 							<Button
 								nativeButton={false}
 								variant="outline"
-								className="shrink-0"
+								className="min-h-11 shrink-0"
 								render={
 									<Link
-										to="/programs/$slug"
-										params={{ slug: enrollment.programSlug }}
+										to="/dashboard/my-programs/$enrollmentId"
+										params={{ enrollmentId: enrollment.id }}
 									/>
 								}
 							>
-								View program
+								View application
 							</Button>
 						</CardContent>
 					</Card>

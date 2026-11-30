@@ -14,6 +14,8 @@ export const paymentSchema = z.object({
 		.trim()
 		.max(120, 'Reference must be 120 characters or fewer.'),
 	note: z.string().trim().max(500, 'Note must be 500 characters or fewer.'),
+	// Required when the amount exceeds the student's current balance.
+	creditReason: z.string().trim().max(300).optional(),
 	paidAt: z.iso
 		.date('Choose a valid payment date.')
 		.refine(

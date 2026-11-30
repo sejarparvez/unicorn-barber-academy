@@ -8,7 +8,7 @@ import {
 } from '@tabler/icons-react';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { differenceInYears, parseISO } from 'date-fns';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { AuthAlert } from '@/components/pages/auth/auth-alert';
@@ -187,6 +187,20 @@ function AdmissionForm({ target }: { target: EnrollmentTarget }) {
 	const router = useRouter();
 	const navigate = useNavigate();
 	const [serverError, setServerError] = useState<string | null>(null);
+	const [savedAt, setSavedAt] = useState<string | null>(null);
+
+	const draftKey = `ubta-application-draft:${target.batch.id}`;
+	const savedDraft = (() => {
+		if (typeof window === 'undefined') {
+			return null;
+		}
+		try {
+			const raw = window.sessionStorage.getItem(draftKey);
+			return raw ? (JSON.parse(raw) as Partial<AdmissionFormValues>) : null;
+		} catch {
+			return null;
+		}
+	})();
 
 	const {
 		register,
@@ -217,9 +231,27 @@ function AdmissionForm({ target }: { target: EnrollmentTarget }) {
 			hasPreviousTraining: false,
 			previousTrainingInstitution: '',
 			goal: '',
+			...savedDraft,
 		},
 		mode: 'onTouched',
 	});
+
+	useEffect(() => {
+		const subscription = watch((values) => {
+			try {
+				window.sessionStorage.setItem(draftKey, JSON.stringify(values));
+				setSavedAt(
+					new Date().toLocaleTimeString('en-GB', {
+						hour: '2-digit',
+						minute: '2-digit',
+					}),
+				);
+			} catch {
+				// Private browsing or storage quota — the form still works.
+			}
+		});
+		return () => subscription.unsubscribe();
+	}, [watch, draftKey]);
 
 	const dateOfBirth = watch('dateOfBirth');
 	const hasBarberingExperience = watch('hasBarberingExperience');
@@ -236,12 +268,20 @@ function AdmissionForm({ target }: { target: EnrollmentTarget }) {
 		setServerError(null);
 
 		try {
-			await applyToBatch({
+			const enrollment = await applyToBatch({
 				data: { batchId: target.batch.id, ...values },
 			});
+			try {
+				window.sessionStorage.removeItem(draftKey);
+			} catch {
+				// Ignore storage failures.
+			}
 			toast.success('Application submitted.');
 			await router.invalidate();
-			await navigate({ to: '/dashboard/my-programs' });
+			await navigate({
+				to: '/enroll/confirm',
+				search: { id: enrollment.id },
+			});
 		} catch (error) {
 			setServerError(
 				error instanceof Error
@@ -259,6 +299,17 @@ function AdmissionForm({ target }: { target: EnrollmentTarget }) {
 			)}
 			className="flex flex-col gap-6"
 		>
+			<p
+				aria-live="polite"
+				className="rounded-md border border-border/60 bg-muted/30 px-3 py-2 text-muted-foreground text-xs"
+			>
+				{savedDraft
+					? `We restored your saved answers${savedAt ? ` (last saved ${savedAt})` : ''}.`
+					: savedAt
+						? `Draft saved on this device at ${savedAt}.`
+						: 'Your answers are saved on this device as you type.'}
+			</p>
+
 			<SectionCard
 				step={1}
 				title="Student information"

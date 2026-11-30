@@ -84,6 +84,14 @@ export function MyPaymentsList({ data }: { data: MyPayments }) {
 								)}
 							</div>
 
+							<p className="text-muted-foreground text-xs">
+								Fee {formatTaka(enrollment.agreedPrice)}
+								{enrollment.discountAmount > 0
+									? ` · Discount −${formatTaka(enrollment.discountAmount)}`
+									: ''}{' '}
+								· Payable {formatTaka(enrollment.totalDue)}
+							</p>
+
 							<dl className="grid grid-cols-3 gap-3 border-border/60 border-t pt-4 text-sm">
 								<div className="flex flex-col gap-0.5">
 									<dt className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
@@ -140,6 +148,11 @@ export function MyPaymentsList({ data }: { data: MyPayments }) {
 													</td>
 													<td className="px-3 py-2.5 text-right font-medium tabular-nums">
 														{formatTaka(payment.amount)}
+														{payment.refundedAmount > 0 ? (
+															<span className="mt-1 block font-normal text-muted-foreground text-[11px]">
+																{formatTaka(payment.refundedAmount)} refunded
+															</span>
+														) : null}
 													</td>
 												</tr>
 											))}

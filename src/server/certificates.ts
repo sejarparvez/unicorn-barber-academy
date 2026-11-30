@@ -48,7 +48,11 @@ export const getMyCertificates = createServerFn({ method: 'GET' }).handler(
 		const session = await ensureSession();
 
 		const rows = await db.certificate.findMany({
-			where: { enrollment: { userId: session.user.id } },
+			where: {
+				enrollment: { userId: session.user.id },
+				isCurrent: true,
+				archivedAt: null,
+			},
 			orderBy: { issuedAt: 'desc' },
 			include: CERTIFICATE_INCLUDE,
 		});
@@ -109,6 +113,8 @@ export const verifyCertificate = createServerFn({ method: 'GET' })
 				certificateNo: true,
 				issuedAt: true,
 				revokedAt: true,
+				isCurrent: true,
+				archivedAt: true,
 				enrollment: {
 					select: {
 						fullName: true,
@@ -129,6 +135,7 @@ export const verifyCertificate = createServerFn({ method: 'GET' })
 			studentName: row.enrollment.fullName,
 			programTitle: row.enrollment.batch.program.title,
 			issuedAt: row.issuedAt.toISOString(),
-			revoked: row.revokedAt !== null,
+			revoked:
+				row.revokedAt !== null || !row.isCurrent || row.archivedAt !== null,
 		};
 	});

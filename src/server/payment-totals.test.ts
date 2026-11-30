@@ -4,7 +4,7 @@ import { summarizeFinances } from './payment-totals';
 
 const enrollment = (status: string, price: number, payments: number[]) => ({
 	status,
-	batch: { program: { price } },
+	agreedPrice: price,
 	payments: payments.map((amount) => ({ amount })),
 });
 
@@ -33,5 +33,16 @@ describe('summarizeFinances', () => {
 		const result = summarizeFinances([enrollment('active', 100, [150])]);
 		assert.equal(result.collected, 150);
 		assert.equal(result.outstanding, 0);
+	});
+
+	it('subtracts refunds from collected and restores the balance', () => {
+		const result = summarizeFinances([
+			{
+				...enrollment('active', 10000, [8000]),
+				refunds: [{ amount: 3000 }],
+			},
+		]);
+		assert.equal(result.collected, 5000);
+		assert.equal(result.outstanding, 5000);
 	});
 });

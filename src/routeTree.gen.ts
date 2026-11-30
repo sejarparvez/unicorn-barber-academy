@@ -30,6 +30,7 @@ import { Route as CertificatesCertificateIdRouteImport } from './routes/certific
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardAdminRouteRouteImport } from './routes/dashboard/_admin/route'
 import { Route as DashboardAccountRouteImport } from './routes/dashboard/account'
+import { Route as DashboardLearningRouteImport } from './routes/dashboard/learning'
 import { Route as DashboardMyCertificatesRouteImport } from './routes/dashboard/my-certificates'
 import { Route as DashboardMyPaymentsRouteImport } from './routes/dashboard/my-payments'
 import { Route as DashboardMyProgramsRouteImport } from './routes/dashboard/my-programs'
@@ -41,13 +42,17 @@ import { Route as PublicAuthVerifyEmailRouteImport } from './routes/_public/auth
 import { Route as PublicBlogIndexRouteImport } from './routes/_public/blog/index'
 import { Route as PublicBlogSlugRouteImport } from './routes/_public/blog/$slug'
 import { Route as PublicEnrollIndexRouteImport } from './routes/_public/enroll/index'
+import { Route as PublicEnrollConfirmRouteImport } from './routes/_public/enroll/confirm'
 import { Route as PublicProgramsIndexRouteImport } from './routes/_public/programs/index'
 import { Route as PublicProgramsSlugRouteImport } from './routes/_public/programs/$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as DashboardAdminAuditRouteImport } from './routes/dashboard/_admin/audit'
 import { Route as DashboardAdminStudentsRouteImport } from './routes/dashboard/_admin/students'
+import { Route as DashboardMyProgramsEnrollmentIdRouteImport } from './routes/dashboard/my-programs/$enrollmentId'
 import { Route as DashboardAdminApplicationsIndexRouteImport } from './routes/dashboard/_admin/applications/index'
 import { Route as DashboardAdminApplicationsEnrollmentIdRouteImport } from './routes/dashboard/_admin/applications/$enrollmentId'
 import { Route as DashboardAdminBatchesIndexRouteImport } from './routes/dashboard/_admin/batches/index'
+import { Route as DashboardAdminBatchesBatchIdRouteImport } from './routes/dashboard/_admin/batches/$batchId'
 import { Route as DashboardAdminBatchesNewRouteImport } from './routes/dashboard/_admin/batches/new'
 import { Route as DashboardAdminBlogIndexRouteImport } from './routes/dashboard/_admin/blog/index'
 import { Route as DashboardAdminBlogNewRouteImport } from './routes/dashboard/_admin/blog/new'
@@ -57,6 +62,8 @@ import { Route as DashboardAdminPaymentsIndexRouteImport } from './routes/dashbo
 import { Route as DashboardAdminPaymentsNewRouteImport } from './routes/dashboard/_admin/payments/new'
 import { Route as DashboardAdminProgramsIndexRouteImport } from './routes/dashboard/_admin/programs/index'
 import { Route as DashboardAdminProgramsNewRouteImport } from './routes/dashboard/_admin/programs/new'
+import { Route as DashboardAdminStudentsStudentIdRouteImport } from './routes/dashboard/_admin/students/$studentId'
+import { Route as DashboardAdminBatchesBatchIdAttendanceRouteImport } from './routes/dashboard/_admin/batches/$batchId/attendance'
 import { Route as DashboardAdminBatchesBatchIdEditRouteImport } from './routes/dashboard/_admin/batches/$batchId/edit'
 import { Route as DashboardAdminBlogPostIdEditRouteImport } from './routes/dashboard/_admin/blog/$postId/edit'
 import { Route as DashboardAdminProgramsProgramIdEditRouteImport } from './routes/dashboard/_admin/programs/$programId/edit'
@@ -165,6 +172,11 @@ const DashboardAccountRoute = DashboardAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardLearningRoute = DashboardLearningRouteImport.update({
+  id: '/learning',
+  path: '/learning',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardMyCertificatesRoute = DashboardMyCertificatesRouteImport.update({
   id: '/my-certificates',
   path: '/my-certificates',
@@ -221,6 +233,11 @@ const PublicEnrollIndexRoute = PublicEnrollIndexRouteImport.update({
   path: '/enroll/',
   getParentRoute: () => PublicRouteRoute,
 } as any)
+const PublicEnrollConfirmRoute = PublicEnrollConfirmRouteImport.update({
+  id: '/enroll/confirm',
+  path: '/enroll/confirm',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
 const PublicProgramsIndexRoute = PublicProgramsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -236,11 +253,22 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardAdminAuditRoute = DashboardAdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => DashboardAdminRouteRoute,
+} as any)
 const DashboardAdminStudentsRoute = DashboardAdminStudentsRouteImport.update({
   id: '/students',
   path: '/students',
   getParentRoute: () => DashboardAdminRouteRoute,
 } as any)
+const DashboardMyProgramsEnrollmentIdRoute =
+  DashboardMyProgramsEnrollmentIdRouteImport.update({
+    id: '/$enrollmentId',
+    path: '/$enrollmentId',
+    getParentRoute: () => DashboardMyProgramsRoute,
+  } as any)
 const DashboardAdminApplicationsIndexRoute =
   DashboardAdminApplicationsIndexRouteImport.update({
     id: '/applications/',
@@ -257,6 +285,12 @@ const DashboardAdminBatchesIndexRoute =
   DashboardAdminBatchesIndexRouteImport.update({
     id: '/batches/',
     path: '/batches/',
+    getParentRoute: () => DashboardAdminRouteRoute,
+  } as any)
+const DashboardAdminBatchesBatchIdRoute =
+  DashboardAdminBatchesBatchIdRouteImport.update({
+    id: '/batches/$batchId',
+    path: '/batches/$batchId',
     getParentRoute: () => DashboardAdminRouteRoute,
   } as any)
 const DashboardAdminBatchesNewRoute =
@@ -311,11 +345,23 @@ const DashboardAdminProgramsNewRoute =
     path: '/programs/new',
     getParentRoute: () => DashboardAdminRouteRoute,
   } as any)
+const DashboardAdminStudentsStudentIdRoute =
+  DashboardAdminStudentsStudentIdRouteImport.update({
+    id: '/$studentId',
+    path: '/$studentId',
+    getParentRoute: () => DashboardAdminStudentsRoute,
+  } as any)
+const DashboardAdminBatchesBatchIdAttendanceRoute =
+  DashboardAdminBatchesBatchIdAttendanceRouteImport.update({
+    id: '/attendance',
+    path: '/attendance',
+    getParentRoute: () => DashboardAdminBatchesBatchIdRoute,
+  } as any)
 const DashboardAdminBatchesBatchIdEditRoute =
   DashboardAdminBatchesBatchIdEditRouteImport.update({
-    id: '/batches/$batchId/edit',
-    path: '/batches/$batchId/edit',
-    getParentRoute: () => DashboardAdminRouteRoute,
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => DashboardAdminBatchesBatchIdRoute,
   } as any)
 const DashboardAdminBlogPostIdEditRoute =
   DashboardAdminBlogPostIdEditRouteImport.update({
@@ -349,9 +395,10 @@ export interface FileRoutesByFullPath {
   '/verify': typeof PublicVerifyRoute
   '/certificates/$certificateId': typeof CertificatesCertificateIdRoute
   '/dashboard/account': typeof DashboardAccountRoute
+  '/dashboard/learning': typeof DashboardLearningRoute
   '/dashboard/my-certificates': typeof DashboardMyCertificatesRoute
   '/dashboard/my-payments': typeof DashboardMyPaymentsRoute
-  '/dashboard/my-programs': typeof DashboardMyProgramsRoute
+  '/dashboard/my-programs': typeof DashboardMyProgramsRouteWithChildren
   '/dashboard/': typeof DashboardIndexRoute
   '/auth/forgot-password': typeof PublicAuthForgotPasswordRoute
   '/auth/reset-password': typeof PublicAuthResetPasswordRoute
@@ -359,17 +406,22 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof PublicAuthSignupRoute
   '/auth/verify-email': typeof PublicAuthVerifyEmailRoute
   '/blog/$slug': typeof PublicBlogSlugRoute
+  '/enroll/confirm': typeof PublicEnrollConfirmRoute
   '/programs/$slug': typeof PublicProgramsSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/dashboard/students': typeof DashboardAdminStudentsRoute
+  '/dashboard/audit': typeof DashboardAdminAuditRoute
+  '/dashboard/students': typeof DashboardAdminStudentsRouteWithChildren
+  '/dashboard/my-programs/$enrollmentId': typeof DashboardMyProgramsEnrollmentIdRoute
   '/blog/': typeof PublicBlogIndexRoute
   '/enroll/': typeof PublicEnrollIndexRoute
   '/programs/': typeof PublicProgramsIndexRoute
   '/dashboard/applications/$enrollmentId': typeof DashboardAdminApplicationsEnrollmentIdRoute
+  '/dashboard/batches/$batchId': typeof DashboardAdminBatchesBatchIdRouteWithChildren
   '/dashboard/batches/new': typeof DashboardAdminBatchesNewRoute
   '/dashboard/blog/new': typeof DashboardAdminBlogNewRoute
   '/dashboard/payments/new': typeof DashboardAdminPaymentsNewRoute
   '/dashboard/programs/new': typeof DashboardAdminProgramsNewRoute
+  '/dashboard/students/$studentId': typeof DashboardAdminStudentsStudentIdRoute
   '/dashboard/applications/': typeof DashboardAdminApplicationsIndexRoute
   '/dashboard/batches/': typeof DashboardAdminBatchesIndexRoute
   '/dashboard/blog/': typeof DashboardAdminBlogIndexRoute
@@ -377,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/enquiries/': typeof DashboardAdminEnquiriesIndexRoute
   '/dashboard/payments/': typeof DashboardAdminPaymentsIndexRoute
   '/dashboard/programs/': typeof DashboardAdminProgramsIndexRoute
+  '/dashboard/batches/$batchId/attendance': typeof DashboardAdminBatchesBatchIdAttendanceRoute
   '/dashboard/batches/$batchId/edit': typeof DashboardAdminBatchesBatchIdEditRoute
   '/dashboard/blog/$postId/edit': typeof DashboardAdminBlogPostIdEditRoute
   '/dashboard/programs/$programId/edit': typeof DashboardAdminProgramsProgramIdEditRoute
@@ -398,9 +451,10 @@ export interface FileRoutesByTo {
   '/verify': typeof PublicVerifyRoute
   '/certificates/$certificateId': typeof CertificatesCertificateIdRoute
   '/dashboard/account': typeof DashboardAccountRoute
+  '/dashboard/learning': typeof DashboardLearningRoute
   '/dashboard/my-certificates': typeof DashboardMyCertificatesRoute
   '/dashboard/my-payments': typeof DashboardMyPaymentsRoute
-  '/dashboard/my-programs': typeof DashboardMyProgramsRoute
+  '/dashboard/my-programs': typeof DashboardMyProgramsRouteWithChildren
   '/': typeof PublicIndexRoute
   '/auth/forgot-password': typeof PublicAuthForgotPasswordRoute
   '/auth/reset-password': typeof PublicAuthResetPasswordRoute
@@ -408,17 +462,22 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof PublicAuthSignupRoute
   '/auth/verify-email': typeof PublicAuthVerifyEmailRoute
   '/blog/$slug': typeof PublicBlogSlugRoute
+  '/enroll/confirm': typeof PublicEnrollConfirmRoute
   '/programs/$slug': typeof PublicProgramsSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/dashboard/students': typeof DashboardAdminStudentsRoute
+  '/dashboard/audit': typeof DashboardAdminAuditRoute
+  '/dashboard/students': typeof DashboardAdminStudentsRouteWithChildren
+  '/dashboard/my-programs/$enrollmentId': typeof DashboardMyProgramsEnrollmentIdRoute
   '/blog': typeof PublicBlogIndexRoute
   '/enroll': typeof PublicEnrollIndexRoute
   '/programs': typeof PublicProgramsIndexRoute
   '/dashboard/applications/$enrollmentId': typeof DashboardAdminApplicationsEnrollmentIdRoute
+  '/dashboard/batches/$batchId': typeof DashboardAdminBatchesBatchIdRouteWithChildren
   '/dashboard/batches/new': typeof DashboardAdminBatchesNewRoute
   '/dashboard/blog/new': typeof DashboardAdminBlogNewRoute
   '/dashboard/payments/new': typeof DashboardAdminPaymentsNewRoute
   '/dashboard/programs/new': typeof DashboardAdminProgramsNewRoute
+  '/dashboard/students/$studentId': typeof DashboardAdminStudentsStudentIdRoute
   '/dashboard/applications': typeof DashboardAdminApplicationsIndexRoute
   '/dashboard/batches': typeof DashboardAdminBatchesIndexRoute
   '/dashboard/blog': typeof DashboardAdminBlogIndexRoute
@@ -426,6 +485,7 @@ export interface FileRoutesByTo {
   '/dashboard/enquiries': typeof DashboardAdminEnquiriesIndexRoute
   '/dashboard/payments': typeof DashboardAdminPaymentsIndexRoute
   '/dashboard/programs': typeof DashboardAdminProgramsIndexRoute
+  '/dashboard/batches/$batchId/attendance': typeof DashboardAdminBatchesBatchIdAttendanceRoute
   '/dashboard/batches/$batchId/edit': typeof DashboardAdminBatchesBatchIdEditRoute
   '/dashboard/blog/$postId/edit': typeof DashboardAdminBlogPostIdEditRoute
   '/dashboard/programs/$programId/edit': typeof DashboardAdminProgramsProgramIdEditRoute
@@ -451,9 +511,10 @@ export interface FileRoutesById {
   '/_public/verify': typeof PublicVerifyRoute
   '/certificates/$certificateId': typeof CertificatesCertificateIdRoute
   '/dashboard/account': typeof DashboardAccountRoute
+  '/dashboard/learning': typeof DashboardLearningRoute
   '/dashboard/my-certificates': typeof DashboardMyCertificatesRoute
   '/dashboard/my-payments': typeof DashboardMyPaymentsRoute
-  '/dashboard/my-programs': typeof DashboardMyProgramsRoute
+  '/dashboard/my-programs': typeof DashboardMyProgramsRouteWithChildren
   '/_public/': typeof PublicIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/_public/auth/forgot-password': typeof PublicAuthForgotPasswordRoute
@@ -462,17 +523,22 @@ export interface FileRoutesById {
   '/_public/auth/signup': typeof PublicAuthSignupRoute
   '/_public/auth/verify-email': typeof PublicAuthVerifyEmailRoute
   '/_public/blog/$slug': typeof PublicBlogSlugRoute
+  '/_public/enroll/confirm': typeof PublicEnrollConfirmRoute
   '/_public/programs/$slug': typeof PublicProgramsSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/dashboard/_admin/students': typeof DashboardAdminStudentsRoute
+  '/dashboard/_admin/audit': typeof DashboardAdminAuditRoute
+  '/dashboard/_admin/students': typeof DashboardAdminStudentsRouteWithChildren
+  '/dashboard/my-programs/$enrollmentId': typeof DashboardMyProgramsEnrollmentIdRoute
   '/_public/blog/': typeof PublicBlogIndexRoute
   '/_public/enroll/': typeof PublicEnrollIndexRoute
   '/_public/programs/': typeof PublicProgramsIndexRoute
   '/dashboard/_admin/applications/$enrollmentId': typeof DashboardAdminApplicationsEnrollmentIdRoute
+  '/dashboard/_admin/batches/$batchId': typeof DashboardAdminBatchesBatchIdRouteWithChildren
   '/dashboard/_admin/batches/new': typeof DashboardAdminBatchesNewRoute
   '/dashboard/_admin/blog/new': typeof DashboardAdminBlogNewRoute
   '/dashboard/_admin/payments/new': typeof DashboardAdminPaymentsNewRoute
   '/dashboard/_admin/programs/new': typeof DashboardAdminProgramsNewRoute
+  '/dashboard/_admin/students/$studentId': typeof DashboardAdminStudentsStudentIdRoute
   '/dashboard/_admin/applications/': typeof DashboardAdminApplicationsIndexRoute
   '/dashboard/_admin/batches/': typeof DashboardAdminBatchesIndexRoute
   '/dashboard/_admin/blog/': typeof DashboardAdminBlogIndexRoute
@@ -480,6 +546,7 @@ export interface FileRoutesById {
   '/dashboard/_admin/enquiries/': typeof DashboardAdminEnquiriesIndexRoute
   '/dashboard/_admin/payments/': typeof DashboardAdminPaymentsIndexRoute
   '/dashboard/_admin/programs/': typeof DashboardAdminProgramsIndexRoute
+  '/dashboard/_admin/batches/$batchId/attendance': typeof DashboardAdminBatchesBatchIdAttendanceRoute
   '/dashboard/_admin/batches/$batchId/edit': typeof DashboardAdminBatchesBatchIdEditRoute
   '/dashboard/_admin/blog/$postId/edit': typeof DashboardAdminBlogPostIdEditRoute
   '/dashboard/_admin/programs/$programId/edit': typeof DashboardAdminProgramsProgramIdEditRoute
@@ -505,6 +572,7 @@ export interface FileRouteTypes {
     | '/verify'
     | '/certificates/$certificateId'
     | '/dashboard/account'
+    | '/dashboard/learning'
     | '/dashboard/my-certificates'
     | '/dashboard/my-payments'
     | '/dashboard/my-programs'
@@ -515,17 +583,22 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/verify-email'
     | '/blog/$slug'
+    | '/enroll/confirm'
     | '/programs/$slug'
     | '/api/auth/$'
+    | '/dashboard/audit'
     | '/dashboard/students'
+    | '/dashboard/my-programs/$enrollmentId'
     | '/blog/'
     | '/enroll/'
     | '/programs/'
     | '/dashboard/applications/$enrollmentId'
+    | '/dashboard/batches/$batchId'
     | '/dashboard/batches/new'
     | '/dashboard/blog/new'
     | '/dashboard/payments/new'
     | '/dashboard/programs/new'
+    | '/dashboard/students/$studentId'
     | '/dashboard/applications/'
     | '/dashboard/batches/'
     | '/dashboard/blog/'
@@ -533,6 +606,7 @@ export interface FileRouteTypes {
     | '/dashboard/enquiries/'
     | '/dashboard/payments/'
     | '/dashboard/programs/'
+    | '/dashboard/batches/$batchId/attendance'
     | '/dashboard/batches/$batchId/edit'
     | '/dashboard/blog/$postId/edit'
     | '/dashboard/programs/$programId/edit'
@@ -554,6 +628,7 @@ export interface FileRouteTypes {
     | '/verify'
     | '/certificates/$certificateId'
     | '/dashboard/account'
+    | '/dashboard/learning'
     | '/dashboard/my-certificates'
     | '/dashboard/my-payments'
     | '/dashboard/my-programs'
@@ -564,17 +639,22 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/verify-email'
     | '/blog/$slug'
+    | '/enroll/confirm'
     | '/programs/$slug'
     | '/api/auth/$'
+    | '/dashboard/audit'
     | '/dashboard/students'
+    | '/dashboard/my-programs/$enrollmentId'
     | '/blog'
     | '/enroll'
     | '/programs'
     | '/dashboard/applications/$enrollmentId'
+    | '/dashboard/batches/$batchId'
     | '/dashboard/batches/new'
     | '/dashboard/blog/new'
     | '/dashboard/payments/new'
     | '/dashboard/programs/new'
+    | '/dashboard/students/$studentId'
     | '/dashboard/applications'
     | '/dashboard/batches'
     | '/dashboard/blog'
@@ -582,6 +662,7 @@ export interface FileRouteTypes {
     | '/dashboard/enquiries'
     | '/dashboard/payments'
     | '/dashboard/programs'
+    | '/dashboard/batches/$batchId/attendance'
     | '/dashboard/batches/$batchId/edit'
     | '/dashboard/blog/$postId/edit'
     | '/dashboard/programs/$programId/edit'
@@ -606,6 +687,7 @@ export interface FileRouteTypes {
     | '/_public/verify'
     | '/certificates/$certificateId'
     | '/dashboard/account'
+    | '/dashboard/learning'
     | '/dashboard/my-certificates'
     | '/dashboard/my-payments'
     | '/dashboard/my-programs'
@@ -617,17 +699,22 @@ export interface FileRouteTypes {
     | '/_public/auth/signup'
     | '/_public/auth/verify-email'
     | '/_public/blog/$slug'
+    | '/_public/enroll/confirm'
     | '/_public/programs/$slug'
     | '/api/auth/$'
+    | '/dashboard/_admin/audit'
     | '/dashboard/_admin/students'
+    | '/dashboard/my-programs/$enrollmentId'
     | '/_public/blog/'
     | '/_public/enroll/'
     | '/_public/programs/'
     | '/dashboard/_admin/applications/$enrollmentId'
+    | '/dashboard/_admin/batches/$batchId'
     | '/dashboard/_admin/batches/new'
     | '/dashboard/_admin/blog/new'
     | '/dashboard/_admin/payments/new'
     | '/dashboard/_admin/programs/new'
+    | '/dashboard/_admin/students/$studentId'
     | '/dashboard/_admin/applications/'
     | '/dashboard/_admin/batches/'
     | '/dashboard/_admin/blog/'
@@ -635,6 +722,7 @@ export interface FileRouteTypes {
     | '/dashboard/_admin/enquiries/'
     | '/dashboard/_admin/payments/'
     | '/dashboard/_admin/programs/'
+    | '/dashboard/_admin/batches/$batchId/attendance'
     | '/dashboard/_admin/batches/$batchId/edit'
     | '/dashboard/_admin/blog/$postId/edit'
     | '/dashboard/_admin/programs/$programId/edit'
@@ -800,6 +888,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAccountRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/learning': {
+      id: '/dashboard/learning'
+      path: '/learning'
+      fullPath: '/dashboard/learning'
+      preLoaderRoute: typeof DashboardLearningRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/my-certificates': {
       id: '/dashboard/my-certificates'
       path: '/my-certificates'
@@ -877,6 +972,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicEnrollIndexRouteImport
       parentRoute: typeof PublicRouteRoute
     }
+    '/_public/enroll/confirm': {
+      id: '/_public/enroll/confirm'
+      path: '/enroll/confirm'
+      fullPath: '/enroll/confirm'
+      preLoaderRoute: typeof PublicEnrollConfirmRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
     '/_public/programs/': {
       id: '/_public/programs/'
       path: '/'
@@ -898,12 +1000,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/_admin/audit': {
+      id: '/dashboard/_admin/audit'
+      path: '/audit'
+      fullPath: '/dashboard/audit'
+      preLoaderRoute: typeof DashboardAdminAuditRouteImport
+      parentRoute: typeof DashboardAdminRouteRoute
+    }
     '/dashboard/_admin/students': {
       id: '/dashboard/_admin/students'
       path: '/students'
       fullPath: '/dashboard/students'
       preLoaderRoute: typeof DashboardAdminStudentsRouteImport
       parentRoute: typeof DashboardAdminRouteRoute
+    }
+    '/dashboard/my-programs/$enrollmentId': {
+      id: '/dashboard/my-programs/$enrollmentId'
+      path: '/$enrollmentId'
+      fullPath: '/dashboard/my-programs/$enrollmentId'
+      preLoaderRoute: typeof DashboardMyProgramsEnrollmentIdRouteImport
+      parentRoute: typeof DashboardMyProgramsRoute
     }
     '/dashboard/_admin/applications/': {
       id: '/dashboard/_admin/applications/'
@@ -924,6 +1040,13 @@ declare module '@tanstack/react-router' {
       path: '/batches'
       fullPath: '/dashboard/batches/'
       preLoaderRoute: typeof DashboardAdminBatchesIndexRouteImport
+      parentRoute: typeof DashboardAdminRouteRoute
+    }
+    '/dashboard/_admin/batches/$batchId': {
+      id: '/dashboard/_admin/batches/$batchId'
+      path: '/batches/$batchId'
+      fullPath: '/dashboard/batches/$batchId'
+      preLoaderRoute: typeof DashboardAdminBatchesBatchIdRouteImport
       parentRoute: typeof DashboardAdminRouteRoute
     }
     '/dashboard/_admin/batches/new': {
@@ -989,12 +1112,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAdminProgramsNewRouteImport
       parentRoute: typeof DashboardAdminRouteRoute
     }
+    '/dashboard/_admin/students/$studentId': {
+      id: '/dashboard/_admin/students/$studentId'
+      path: '/$studentId'
+      fullPath: '/dashboard/students/$studentId'
+      preLoaderRoute: typeof DashboardAdminStudentsStudentIdRouteImport
+      parentRoute: typeof DashboardAdminStudentsRoute
+    }
+    '/dashboard/_admin/batches/$batchId/attendance': {
+      id: '/dashboard/_admin/batches/$batchId/attendance'
+      path: '/attendance'
+      fullPath: '/dashboard/batches/$batchId/attendance'
+      preLoaderRoute: typeof DashboardAdminBatchesBatchIdAttendanceRouteImport
+      parentRoute: typeof DashboardAdminBatchesBatchIdRoute
+    }
     '/dashboard/_admin/batches/$batchId/edit': {
       id: '/dashboard/_admin/batches/$batchId/edit'
-      path: '/batches/$batchId/edit'
+      path: '/edit'
       fullPath: '/dashboard/batches/$batchId/edit'
       preLoaderRoute: typeof DashboardAdminBatchesBatchIdEditRouteImport
-      parentRoute: typeof DashboardAdminRouteRoute
+      parentRoute: typeof DashboardAdminBatchesBatchIdRoute
     }
     '/dashboard/_admin/blog/$postId/edit': {
       id: '/dashboard/_admin/blog/$postId/edit'
@@ -1044,6 +1181,7 @@ interface PublicRouteRouteChildren {
   PublicAuthSignupRoute: typeof PublicAuthSignupRoute
   PublicAuthVerifyEmailRoute: typeof PublicAuthVerifyEmailRoute
   PublicBlogSlugRoute: typeof PublicBlogSlugRoute
+  PublicEnrollConfirmRoute: typeof PublicEnrollConfirmRoute
   PublicBlogIndexRoute: typeof PublicBlogIndexRoute
   PublicEnrollIndexRoute: typeof PublicEnrollIndexRoute
 }
@@ -1066,6 +1204,7 @@ const PublicRouteRouteChildren: PublicRouteRouteChildren = {
   PublicAuthSignupRoute: PublicAuthSignupRoute,
   PublicAuthVerifyEmailRoute: PublicAuthVerifyEmailRoute,
   PublicBlogSlugRoute: PublicBlogSlugRoute,
+  PublicEnrollConfirmRoute: PublicEnrollConfirmRoute,
   PublicBlogIndexRoute: PublicBlogIndexRoute,
   PublicEnrollIndexRoute: PublicEnrollIndexRoute,
 }
@@ -1074,9 +1213,43 @@ const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
   PublicRouteRouteChildren,
 )
 
+interface DashboardAdminStudentsRouteChildren {
+  DashboardAdminStudentsStudentIdRoute: typeof DashboardAdminStudentsStudentIdRoute
+}
+
+const DashboardAdminStudentsRouteChildren: DashboardAdminStudentsRouteChildren =
+  {
+    DashboardAdminStudentsStudentIdRoute: DashboardAdminStudentsStudentIdRoute,
+  }
+
+const DashboardAdminStudentsRouteWithChildren =
+  DashboardAdminStudentsRoute._addFileChildren(
+    DashboardAdminStudentsRouteChildren,
+  )
+
+interface DashboardAdminBatchesBatchIdRouteChildren {
+  DashboardAdminBatchesBatchIdAttendanceRoute: typeof DashboardAdminBatchesBatchIdAttendanceRoute
+  DashboardAdminBatchesBatchIdEditRoute: typeof DashboardAdminBatchesBatchIdEditRoute
+}
+
+const DashboardAdminBatchesBatchIdRouteChildren: DashboardAdminBatchesBatchIdRouteChildren =
+  {
+    DashboardAdminBatchesBatchIdAttendanceRoute:
+      DashboardAdminBatchesBatchIdAttendanceRoute,
+    DashboardAdminBatchesBatchIdEditRoute:
+      DashboardAdminBatchesBatchIdEditRoute,
+  }
+
+const DashboardAdminBatchesBatchIdRouteWithChildren =
+  DashboardAdminBatchesBatchIdRoute._addFileChildren(
+    DashboardAdminBatchesBatchIdRouteChildren,
+  )
+
 interface DashboardAdminRouteRouteChildren {
-  DashboardAdminStudentsRoute: typeof DashboardAdminStudentsRoute
+  DashboardAdminAuditRoute: typeof DashboardAdminAuditRoute
+  DashboardAdminStudentsRoute: typeof DashboardAdminStudentsRouteWithChildren
   DashboardAdminApplicationsEnrollmentIdRoute: typeof DashboardAdminApplicationsEnrollmentIdRoute
+  DashboardAdminBatchesBatchIdRoute: typeof DashboardAdminBatchesBatchIdRouteWithChildren
   DashboardAdminBatchesNewRoute: typeof DashboardAdminBatchesNewRoute
   DashboardAdminBlogNewRoute: typeof DashboardAdminBlogNewRoute
   DashboardAdminPaymentsNewRoute: typeof DashboardAdminPaymentsNewRoute
@@ -1088,15 +1261,17 @@ interface DashboardAdminRouteRouteChildren {
   DashboardAdminEnquiriesIndexRoute: typeof DashboardAdminEnquiriesIndexRoute
   DashboardAdminPaymentsIndexRoute: typeof DashboardAdminPaymentsIndexRoute
   DashboardAdminProgramsIndexRoute: typeof DashboardAdminProgramsIndexRoute
-  DashboardAdminBatchesBatchIdEditRoute: typeof DashboardAdminBatchesBatchIdEditRoute
   DashboardAdminBlogPostIdEditRoute: typeof DashboardAdminBlogPostIdEditRoute
   DashboardAdminProgramsProgramIdEditRoute: typeof DashboardAdminProgramsProgramIdEditRoute
 }
 
 const DashboardAdminRouteRouteChildren: DashboardAdminRouteRouteChildren = {
-  DashboardAdminStudentsRoute: DashboardAdminStudentsRoute,
+  DashboardAdminAuditRoute: DashboardAdminAuditRoute,
+  DashboardAdminStudentsRoute: DashboardAdminStudentsRouteWithChildren,
   DashboardAdminApplicationsEnrollmentIdRoute:
     DashboardAdminApplicationsEnrollmentIdRoute,
+  DashboardAdminBatchesBatchIdRoute:
+    DashboardAdminBatchesBatchIdRouteWithChildren,
   DashboardAdminBatchesNewRoute: DashboardAdminBatchesNewRoute,
   DashboardAdminBlogNewRoute: DashboardAdminBlogNewRoute,
   DashboardAdminPaymentsNewRoute: DashboardAdminPaymentsNewRoute,
@@ -1108,7 +1283,6 @@ const DashboardAdminRouteRouteChildren: DashboardAdminRouteRouteChildren = {
   DashboardAdminEnquiriesIndexRoute: DashboardAdminEnquiriesIndexRoute,
   DashboardAdminPaymentsIndexRoute: DashboardAdminPaymentsIndexRoute,
   DashboardAdminProgramsIndexRoute: DashboardAdminProgramsIndexRoute,
-  DashboardAdminBatchesBatchIdEditRoute: DashboardAdminBatchesBatchIdEditRoute,
   DashboardAdminBlogPostIdEditRoute: DashboardAdminBlogPostIdEditRoute,
   DashboardAdminProgramsProgramIdEditRoute:
     DashboardAdminProgramsProgramIdEditRoute,
@@ -1117,21 +1291,34 @@ const DashboardAdminRouteRouteChildren: DashboardAdminRouteRouteChildren = {
 const DashboardAdminRouteRouteWithChildren =
   DashboardAdminRouteRoute._addFileChildren(DashboardAdminRouteRouteChildren)
 
+interface DashboardMyProgramsRouteChildren {
+  DashboardMyProgramsEnrollmentIdRoute: typeof DashboardMyProgramsEnrollmentIdRoute
+}
+
+const DashboardMyProgramsRouteChildren: DashboardMyProgramsRouteChildren = {
+  DashboardMyProgramsEnrollmentIdRoute: DashboardMyProgramsEnrollmentIdRoute,
+}
+
+const DashboardMyProgramsRouteWithChildren =
+  DashboardMyProgramsRoute._addFileChildren(DashboardMyProgramsRouteChildren)
+
 interface DashboardRouteRouteChildren {
   DashboardAdminRouteRoute: typeof DashboardAdminRouteRouteWithChildren
   DashboardAccountRoute: typeof DashboardAccountRoute
+  DashboardLearningRoute: typeof DashboardLearningRoute
   DashboardMyCertificatesRoute: typeof DashboardMyCertificatesRoute
   DashboardMyPaymentsRoute: typeof DashboardMyPaymentsRoute
-  DashboardMyProgramsRoute: typeof DashboardMyProgramsRoute
+  DashboardMyProgramsRoute: typeof DashboardMyProgramsRouteWithChildren
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardAdminRouteRoute: DashboardAdminRouteRouteWithChildren,
   DashboardAccountRoute: DashboardAccountRoute,
+  DashboardLearningRoute: DashboardLearningRoute,
   DashboardMyCertificatesRoute: DashboardMyCertificatesRoute,
   DashboardMyPaymentsRoute: DashboardMyPaymentsRoute,
-  DashboardMyProgramsRoute: DashboardMyProgramsRoute,
+  DashboardMyProgramsRoute: DashboardMyProgramsRouteWithChildren,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 

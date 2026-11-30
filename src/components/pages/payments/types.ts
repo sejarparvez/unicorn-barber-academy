@@ -1,4 +1,5 @@
 import { formatDate } from '@/lib/format';
+import { enrollmentBalance } from '@/lib/pricing';
 
 export type PaymentMethod =
 	| 'cash'
@@ -30,6 +31,7 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 export type PaymentRecord = {
 	id: string;
 	amount: number;
+	refundedAmount: number;
 	method: PaymentMethod;
 	reference: string | null;
 	note: string | null;
@@ -48,15 +50,20 @@ export type PaymentTotals = {
 export function paymentTotals(
 	totalDue: number,
 	payments: { amount: number }[],
+	refunds: { amount: number }[] = [],
 ): PaymentTotals {
-	const totalPaid = payments.reduce((sum, payment) => sum + payment.amount, 0);
-	const balance = Math.max(totalDue - totalPaid, 0);
+	const paid = payments.reduce((sum, payment) => sum + payment.amount, 0);
+	const balance = enrollmentBalance({
+		agreedPrice: totalDue,
+		payments,
+		refunds,
+	});
 
 	return {
 		totalDue,
-		totalPaid,
+		totalPaid: paid,
 		balance,
-		isPaidOff: totalPaid >= totalDue,
+		isPaidOff: balance === 0 && paid >= totalDue,
 	};
 }
 

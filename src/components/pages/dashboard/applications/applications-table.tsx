@@ -1,8 +1,9 @@
-import { Link, useRouter } from '@tanstack/react-router';
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { EnrollmentStatusBadge } from '@/components/pages/enroll/status-badge';
 import type { EnrollmentStatus } from '@/components/pages/enroll/types';
+import { ENROLLMENT_STATUS_META } from '@/components/pages/enroll/types';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -15,6 +16,14 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { formatDate } from '@/lib/format';
 import {
 	type AdminApplication,
@@ -42,10 +51,23 @@ const COLUMNS: SortColumn<AdminApplication>[] = [
 
 export function ApplicationsTable({
 	applications,
+	batches,
+	status,
+	batchId,
 }: {
 	applications: AdminApplication[];
+	batches: { id: string; name: string }[];
+	status?: EnrollmentStatus;
+	batchId?: string;
 }) {
-	const controls = useTableControls(applications, {
+	const navigate = useNavigate({ from: '/dashboard/applications/' });
+	const filtered = applications.filter(
+		(application) =>
+			(!status || application.status === status) &&
+			(!batchId || application.batchId === batchId),
+	);
+
+	const controls = useTableControls(filtered, {
 		searchText: (application) => [
 			application.fullName,
 			application.studentEmail,
@@ -70,6 +92,63 @@ export function ApplicationsTable({
 
 	return (
 		<>
+			<div className="flex flex-wrap items-center gap-2">
+				{(['all', ...Object.keys(ENROLLMENT_STATUS_META)] as const).map(
+					(key) => {
+						const active = key === 'all' ? !status : status === key;
+						return (
+							<Button
+								key={key}
+								type="button"
+								variant={active ? 'default' : 'outline'}
+								size="sm"
+								className="min-h-11"
+								aria-pressed={active}
+								onClick={() =>
+									void navigate({
+										search: {
+											status:
+												key === 'all' ? undefined : (key as EnrollmentStatus),
+											batchId,
+										},
+									})
+								}
+							>
+								{key === 'all'
+									? 'All'
+									: ENROLLMENT_STATUS_META[key as EnrollmentStatus].label}
+							</Button>
+						);
+					},
+				)}
+				<Select
+					value={batchId ?? 'all'}
+					onValueChange={(value) =>
+						void navigate({
+							search: {
+								status,
+								batchId: value === 'all' ? undefined : (value ?? undefined),
+							},
+						})
+					}
+				>
+					<SelectTrigger
+						className="min-h-11 w-full sm:w-56"
+						aria-label="Filter by batch"
+					>
+						<SelectValue placeholder="All batches" />
+					</SelectTrigger>
+					<SelectContent>
+						<SelectItem value="all">All batches</SelectItem>
+						{batches.map((batch) => (
+							<SelectItem key={batch.id} value={batch.id}>
+								{batch.name}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+			</div>
+
 			<TableToolbar
 				query={controls.query}
 				onQueryChange={controls.updateQuery}
@@ -114,12 +193,19 @@ function ApplicationRow({ application }: { application: AdminApplication }) {
 		status: EnrollmentStatus;
 		label: string;
 	} | null>(null);
+	const [decisionReason, setDecisionReason] = useState('');
 	const actions = actionsFor(application.status);
 
-	async function changeStatus(status: EnrollmentStatus, label: string) {
+	async function changeStatus(
+		status: EnrollmentStatus,
+		label: string,
+		reason?: string,
+	) {
 		setIsPending(true);
 		try {
-			await setEnrollmentStatus({ data: { id: application.id, status } });
+			await setEnrollmentStatus({
+				data: { id: application.id, status, reason },
+			});
 			await router.invalidate();
 			toast.success(`${application.fullName}: ${label.toLowerCase()}.`);
 		} catch (error) {
@@ -224,18 +310,38 @@ function ApplicationRow({ application }: { application: AdminApplication }) {
 									: `This changes the application status to ${decision?.label?.toLowerCase()} and notifies the student by email.`}
 							</AlertDialogDescription>
 						</AlertDialogHeader>
+						{(decision?.status === 'rejected' ||
+							decision?.status === 'withdrawn') && (
+							<label htmlFor="decision-reason" className="flex flex-col gap-1">
+								<span className="text-sm font-medium">Reason</span>
+								<Textarea
+									id="decision-reason"
+									aria-label="Reason for this decision"
+									value={decisionReason}
+									onChange={(event) => setDecisionReason(event.target.value)}
+									placeholder="Recorded in the decision history and sent to the student"
+								/>
+							</label>
+						)}
 						<AlertDialogFooter>
 							<AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
 							<AlertDialogAction
-								disabled={isPending}
+								disabled={
+									isPending ||
+									((decision?.status === 'rejected' ||
+										decision?.status === 'withdrawn') &&
+										decisionReason.trim().length < 10)
+								}
 								onClick={(event) => {
 									event.preventDefault();
 									if (!decision) {
 										return;
 									}
 									const selected = decision;
+									const reason = decisionReason;
 									setDecision(null);
-									void changeStatus(selected.status, selected.label);
+									setDecisionReason('');
+									void changeStatus(selected.status, selected.label, reason);
 								}}
 							>
 								Confirm {decision?.label?.toLowerCase()}

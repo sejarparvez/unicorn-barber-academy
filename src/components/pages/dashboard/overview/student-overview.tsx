@@ -73,7 +73,7 @@ export function StudentOverviewView({ data }: { data: StudentOverview }) {
 								Browse the catalogue and apply to a batch that fits your
 								schedule.
 							</p>
-							<Button className="mt-1" render={<Link to="/programs" />}>
+							<Button className="mt-1 min-h-11" render={<Link to="/enroll" />}>
 								Browse programs
 								<IconArrowRight className="size-4" stroke={1.75} />
 							</Button>
@@ -83,8 +83,8 @@ export function StudentOverviewView({ data }: { data: StudentOverview }) {
 							{recentPrograms.map((program) => (
 								<li key={program.id}>
 									<Link
-										to="/programs/$slug"
-										params={{ slug: program.programSlug }}
+										to="/dashboard/my-programs/$enrollmentId"
+										params={{ enrollmentId: program.id }}
 										className="-mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors hover:bg-muted/40"
 									>
 										<div className="flex min-w-0 flex-col gap-0.5">

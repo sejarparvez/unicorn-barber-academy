@@ -9,6 +9,8 @@ import { ensureSession } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
 
 export type MyPaymentEnrollment = PaymentTotals & {
+	agreedPrice: number;
+	discountAmount: number;
 	id: string;
 	status: EnrollmentStatus;
 	admissionNo: string | null;
@@ -35,10 +37,11 @@ export const getMyPayments = createServerFn({ method: 'GET' }).handler(
 			include: {
 				batch: {
 					include: {
-						program: { select: { title: true, slug: true, price: true } },
+						program: { select: { title: true, slug: true } },
 					},
 				},
 				payments: { orderBy: { paidAt: 'desc' } },
+				refunds: { select: { amount: true } },
 			},
 		});
 
@@ -52,9 +55,15 @@ export const getMyPayments = createServerFn({ method: 'GET' }).handler(
 		);
 
 		const enrollments = relevant.map((row) => {
-			const totals = paymentTotals(row.batch.program.price, row.payments);
+			const totals = paymentTotals(
+				Math.max(row.agreedPrice - row.discountAmount, 0),
+				row.payments,
+				row.refunds,
+			);
 
 			return {
+				agreedPrice: row.agreedPrice,
+				discountAmount: row.discountAmount,
 				id: row.id,
 				status: row.status,
 				admissionNo: row.admissionNo,
@@ -65,6 +74,7 @@ export const getMyPayments = createServerFn({ method: 'GET' }).handler(
 				payments: row.payments.map((payment) => ({
 					id: payment.id,
 					amount: payment.amount,
+					refundedAmount: payment.refundedAmount,
 					method: payment.method,
 					reference: payment.reference,
 					note: payment.note,

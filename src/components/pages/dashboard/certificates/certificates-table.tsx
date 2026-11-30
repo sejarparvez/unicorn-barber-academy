@@ -1,5 +1,6 @@
 import {
 	IconExternalLink,
+	IconRefresh,
 	IconRosetteDiscountCheck,
 	IconTrash,
 	IconX,
@@ -19,10 +20,12 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { formatDate } from '@/lib/format';
 import {
 	type AdminCertificate,
-	deleteCertificate,
+	archiveCertificate,
+	reissueCertificate,
 	setCertificateRevoked,
 } from '@/server/admin/certificates';
 import {
@@ -121,6 +124,10 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 	const [isPending, setIsPending] = useState(false);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [revokeOpen, setRevokeOpen] = useState(false);
+	const [revokeReason, setRevokeReason] = useState('');
+	const [archiveReason, setArchiveReason] = useState('');
+	const [reissueOpen, setReissueOpen] = useState(false);
+	const [reissueReason, setReissueReason] = useState('');
 
 	const isRevoked = certificate.revokedAt !== null;
 
@@ -128,7 +135,11 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 		setIsPending(true);
 		try {
 			await setCertificateRevoked({
-				data: { id: certificate.id, revoked: !isRevoked },
+				data: {
+					id: certificate.id,
+					revoked: !isRevoked,
+					reason: revokeReason,
+				},
 			});
 			await router.invalidate();
 			toast.success(
@@ -145,18 +156,42 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 		}
 	}
 
-	async function handleDelete() {
+	async function handleArchive() {
 		setIsPending(true);
 		try {
-			await deleteCertificate({ data: { id: certificate.id } });
+			await archiveCertificate({
+				data: { id: certificate.id, reason: archiveReason },
+			});
 			setConfirmOpen(false);
+			setArchiveReason('');
 			await router.invalidate();
-			toast.success('Certificate deleted.');
+			toast.success('Certificate archived. Its number stays reserved.');
 		} catch (error) {
 			toast.error(
 				error instanceof Error
 					? error.message
-					: 'Could not delete the certificate.',
+					: 'Could not archive the certificate.',
+			);
+		} finally {
+			setIsPending(false);
+		}
+	}
+
+	async function handleReissue() {
+		setIsPending(true);
+		try {
+			const result = await reissueCertificate({
+				data: { id: certificate.id, reason: reissueReason },
+			});
+			setReissueOpen(false);
+			setReissueReason('');
+			await router.invalidate();
+			toast.success(`Reissued as ${result.certificateNo}.`);
+		} catch (error) {
+			toast.error(
+				error instanceof Error
+					? error.message
+					: 'Could not reissue the certificate.',
 			);
 		} finally {
 			setIsPending(false);
@@ -209,18 +244,29 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 				) : null}
 			</td>
 			<td className="px-4 py-4" data-label="Status">
-				{isRevoked ? (
-					<Badge
-						variant="outline"
-						className="border-destructive/40 text-destructive"
-					>
-						Revoked
-					</Badge>
-				) : (
-					<Badge variant="outline" className="border-primary/30 text-primary">
-						Valid
-					</Badge>
-				)}
+				<div className="flex flex-wrap gap-1.5">
+					{certificate.archivedAt ? (
+						<Badge variant="outline">Archived</Badge>
+					) : !certificate.isCurrent ? (
+						<Badge variant="outline">Superseded</Badge>
+					) : isRevoked ? (
+						<Badge
+							variant="outline"
+							className="border-destructive/40 text-destructive"
+						>
+							Revoked
+						</Badge>
+					) : (
+						<Badge variant="outline" className="border-primary/30 text-primary">
+							Valid
+						</Badge>
+					)}
+					{certificate.reissueCount > 0 ? (
+						<Badge variant="outline">
+							Reissued ×{certificate.reissueCount}
+						</Badge>
+					) : null}
+				</div>
 			</td>
 			<td className="px-4 py-4" data-label="Actions">
 				<div className="flex items-center justify-end gap-1">
@@ -251,6 +297,19 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 										: `The public verification page will immediately report ${certificate.certificateNo} as revoked. This can be reversed later.`}
 								</AlertDialogDescription>
 							</AlertDialogHeader>
+							<label
+								htmlFor="certificate-reason"
+								className="flex flex-col gap-1"
+							>
+								<span className="text-sm font-medium">Reason</span>
+								<Textarea
+									id="certificate-reason"
+									aria-label="Reason for changing certificate status"
+									value={revokeReason}
+									onChange={(event) => setRevokeReason(event.target.value)}
+									placeholder="Recorded in the audit log"
+								/>
+							</label>
 							<AlertDialogFooter>
 								<AlertDialogCancel disabled={isPending}>
 									Cancel
@@ -260,10 +319,59 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 										event.preventDefault();
 										setRevokeOpen(false);
 										void toggleRevoked();
+										setRevokeReason('');
 									}}
-									disabled={isPending}
+									disabled={isPending || revokeReason.trim().length < 10}
 								>
 									{isRevoked ? 'Reinstate certificate' : 'Revoke certificate'}
+								</AlertDialogAction>
+							</AlertDialogFooter>
+						</AlertDialogContent>
+					</AlertDialog>
+
+					<AlertDialog open={reissueOpen} onOpenChange={setReissueOpen}>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							disabled={isPending || !certificate.isCurrent}
+							onClick={() => setReissueOpen(true)}
+							aria-label="Reissue certificate"
+							title="Reissue certificate"
+						>
+							<IconRefresh stroke={1.75} />
+						</Button>
+						<AlertDialogContent>
+							<AlertDialogHeader>
+								<AlertDialogTitle>
+									Reissue {certificate.certificateNo}?
+								</AlertDialogTitle>
+								<AlertDialogDescription>
+									The old number stays in the register as superseded and will no
+									longer verify. A new number will be printed for{' '}
+									{certificate.studentName}.
+								</AlertDialogDescription>
+							</AlertDialogHeader>
+							<label htmlFor="reissue-reason" className="flex flex-col gap-1">
+								<span className="text-sm font-medium">Reason</span>
+								<Textarea
+									id="reissue-reason"
+									value={reissueReason}
+									onChange={(event) => setReissueReason(event.target.value)}
+									placeholder="e.g. lost certificate, replacement requested"
+								/>
+							</label>
+							<AlertDialogFooter>
+								<AlertDialogCancel disabled={isPending}>
+									Cancel
+								</AlertDialogCancel>
+								<AlertDialogAction
+									disabled={isPending || reissueReason.trim().length < 10}
+									onClick={(event) => {
+										event.preventDefault();
+										void handleReissue();
+									}}
+								>
+									Reissue certificate
 								</AlertDialogAction>
 							</AlertDialogFooter>
 						</AlertDialogContent>
@@ -274,36 +382,45 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 							variant="ghost"
 							size="icon-sm"
 							className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+							disabled={!certificate.isCurrent}
 							onClick={() => setConfirmOpen(true)}
-							aria-label="Delete certificate"
-							title="Delete certificate"
+							aria-label="Archive certificate"
+							title="Archive certificate"
 						>
 							<IconTrash stroke={1.75} />
 						</Button>
 						<AlertDialogContent>
 							<AlertDialogHeader>
 								<AlertDialogTitle>
-									Delete {certificate.certificateNo}?
+									Archive {certificate.certificateNo}?
 								</AlertDialogTitle>
 								<AlertDialogDescription>
-									This permanently removes the certificate for{' '}
-									{certificate.studentName}. The number will no longer verify.
-									This action cannot be undone.
+									The certificate will stop verifying, but its number is kept
+									permanently so it can never be printed for another student.
 								</AlertDialogDescription>
 							</AlertDialogHeader>
+							<label htmlFor="archive-reason" className="flex flex-col gap-1">
+								<span className="text-sm font-medium">Reason</span>
+								<Textarea
+									id="archive-reason"
+									value={archiveReason}
+									onChange={(event) => setArchiveReason(event.target.value)}
+									placeholder="e.g. issued in error"
+								/>
+							</label>
 							<AlertDialogFooter>
 								<AlertDialogCancel disabled={isPending}>
 									Cancel
 								</AlertDialogCancel>
 								<AlertDialogAction
+									disabled={isPending || archiveReason.trim().length < 10}
 									onClick={(event) => {
 										event.preventDefault();
-										void handleDelete();
+										void handleArchive();
 									}}
-									disabled={isPending}
 									className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
 								>
-									{isPending ? 'Deleting…' : 'Delete certificate'}
+									Archive certificate
 								</AlertDialogAction>
 							</AlertDialogFooter>
 						</AlertDialogContent>

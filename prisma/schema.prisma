@@ -20,6 +20,14 @@ model User {
   accounts    Account[]
   enrollments Enrollment[]
   recordedPayments Payment[] @relation("PaymentRecordedBy")
+  refundedPayments Refund[]  @relation("PaymentRefundedBy")
+  markedAttendance AttendanceRecord[] @relation("AttendanceMarkedBy")
+  createdMaterials CourseMaterial[] @relation("MaterialCreatedBy")
+  grantedDiscounts DiscountGrant[] @relation("DiscountGrantedBy")
+  enrollmentEvents EnrollmentEvent[] @relation("EnrollmentEventActor")
+  enrollmentNotes  EnrollmentNote[] @relation("EnrollmentNoteAuthor")
+  auditLogs        AuditLog[] @relation("AuditLogActor")
+  revokedCertificates Certificate[] @relation("CertificateRevokedBy")
   issuedCertificates Certificate[] @relation("CertificateIssuedBy")
   handledEnquiries Enquiry[] @relation("EnquiryHandledBy")
   role        String?
@@ -101,6 +109,7 @@ model Program {
 
   modules ProgramModule[]
   batches Batch[]
+  materials CourseMaterial[]
 
   @@index([category])
   @@index([position])
@@ -114,6 +123,9 @@ model ProgramModule {
   position    Int
   title       String
   description String
+
+  progress ModuleProgress[]
+  materials CourseMaterial[]
 
   @@unique([programId, position])
   @@index([programId])
@@ -153,6 +165,7 @@ model Batch {
   updatedAt DateTime    @updatedAt
 
   enrollments Enrollment[]
+  sessions    BatchSession[]
 
   @@index([programId, status])
   @@map("batch")
@@ -172,6 +185,15 @@ model Enrollment {
 
   admissionNo String?  @unique
   admittedAt  DateTime?
+
+  /// Program price at the time of enrolment. Balances and certificates use this
+  /// snapshot, never the mutable Program.price, so later price edits cannot
+  /// rewrite a student's fee.
+  agreedPrice    Int     @default(0)
+  discountAmount Int     @default(0)
+  currentGrantId String?
+
+  discountGrants DiscountGrant[]
 
   // 1. Student information
   fullName    String
@@ -208,13 +230,111 @@ model Enrollment {
   updatedAt   DateTime         @updatedAt
 
   payments Payment[]
+  refunds  Refund[]
+  events   EnrollmentEvent[]
+  notes    EnrollmentNote[]
 
-  certificate Certificate?
+  certificates Certificate[]
+  attendance   AttendanceRecord[]
+  progress     ModuleProgress[]
 
   @@unique([userId, batchId])
   @@index([batchId, status])
   @@index([userId])
   @@map("enrollment")
+}
+
+enum DiscountType {
+  fixed
+  percent
+}
+
+/// A named quick-pick for the admin discount UI. Nothing is applied
+/// automatically — selecting a template still creates an explicit grant.
+model DiscountTemplate {
+  id          String       @id @default(cuid())
+  name        String
+  type        DiscountType
+  value       Int
+  active      Boolean      @default(true)
+  createdById String?
+  createdAt   DateTime     @default(now())
+
+  @@index([active])
+  @@map("discount_template")
+}
+
+/// Append-only history of discounts granted, replaced or revoked on an
+/// enrollment. `amount` is snapshotted in Taka so later edits cannot change
+/// what a student was actually charged.
+model DiscountGrant {
+  id             String       @id @default(cuid())
+  enrollmentId   String
+  enrollment     Enrollment   @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  type           DiscountType
+  /// fixed: Taka amount; percent: basis points (1250 = 12.50%).
+  value          Int
+  amount         Int
+  reason         String
+  templateId     String?
+  grantedById    String?
+  grantedBy      User?        @relation("DiscountGrantedBy", fields: [grantedById], references: [id], onDelete: SetNull)
+  grantedAt      DateTime     @default(now())
+  supersededById String?
+  revokedAt      DateTime?
+  revokedById    String?
+
+  @@index([enrollmentId, grantedAt])
+  @@map("discount_grant")
+}
+
+/// Immutable record of every enrolment status transition.
+model EnrollmentEvent {
+  id           String           @id @default(cuid())
+  enrollmentId String
+  enrollment   Enrollment       @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  fromStatus   EnrollmentStatus?
+  toStatus     EnrollmentStatus
+  reason       String?
+  actorId      String?
+  actor        User?            @relation("EnrollmentEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
+
+  @@index([enrollmentId, createdAt])
+  @@map("enrollment_event")
+}
+
+/// Timestamped, attributable notes recorded by admins on an application.
+model EnrollmentNote {
+  id           String     @id @default(cuid())
+  enrollmentId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  body         String
+  authorId     String?
+  author       User?      @relation("EnrollmentNoteAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+
+  @@index([enrollmentId, createdAt])
+  @@map("enrollment_note")
+}
+
+/// Append-only audit record of admin mutations. Written after the business
+/// transaction commits; never updated or deleted.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@map("audit_log")
 }
 
 enum PaymentMethod {
@@ -243,9 +363,36 @@ model Payment {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
+  refunds      Refund[]
+  refundedAmount Int @default(0)
+
   @@index([enrollmentId])
   @@index([paidAt])
   @@map("payment")
+}
+
+/// Money returned to a student. Refunds are append-only: the original payment
+/// is never deleted or silently altered. Several partial refunds are allowed
+/// against one payment.
+model Refund {
+  id             String        @id @default(cuid())
+  enrollmentId   String
+  enrollment     Enrollment    @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  paymentId      String
+  payment        Payment       @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  amount         Int
+  method         PaymentMethod @default(cash)
+  reason         String
+  reference      String?
+  refundedById   String?
+  refundedBy     User?         @relation("PaymentRefundedBy", fields: [refundedById], references: [id], onDelete: SetNull)
+  refundedAt     DateTime      @default(now())
+  createdAt      DateTime      @default(now())
+
+  @@index([enrollmentId])
+  @@index([paymentId])
+  @@index([refundedAt])
+  @@map("refund")
 }
 
 /// A certificate issued to a student after completing a program. One per
@@ -253,18 +400,122 @@ model Payment {
 /// verification page looks up.
 model Certificate {
   id            String     @id @default(cuid())
-  enrollmentId  String     @unique
+  enrollmentId  String
   enrollment    Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
   certificateNo String     @unique
   issuedAt      DateTime   @default(now())
   issuedById    String?
   issuedBy      User?      @relation("CertificateIssuedBy", fields: [issuedById], references: [id], onDelete: SetNull)
   revokedAt     DateTime?
+  revokedReason String?
+  revokedById   String?
+  revokedBy     User?      @relation("CertificateRevokedBy", fields: [revokedById], references: [id], onDelete: SetNull)
+  /// Only the newest certificate for an enrolment is current. Older numbers
+  /// stay in the register so they can never be printed for another student.
+  isCurrent     Boolean    @default(true)
+  reissueOfId   String?
+  reissueCount  Int        @default(0)
+  reissueReason String?
+  archivedAt    DateTime?
+  archivedReason String?
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
+  @@index([enrollmentId])
   @@index([issuedAt])
   @@map("certificate")
+}
+
+enum ProgressStatus {
+  not_started
+  in_progress
+  completed
+}
+
+enum MaterialType {
+  link
+  pdf
+  video
+  other
+}
+
+/// Per-student progress through a program's modules. Completion and grades
+/// give certificates an academic basis rather than a bare status flip.
+model ModuleProgress {
+  id           String         @id @default(cuid())
+  enrollmentId String
+  enrollment   Enrollment     @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  moduleId     String
+  module       ProgramModule  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  status       ProgressStatus @default(not_started)
+  score        Int?
+  completedAt  DateTime?
+  updatedAt    DateTime       @updatedAt
+  createdAt    DateTime       @default(now())
+
+  @@unique([enrollmentId, moduleId])
+  @@index([enrollmentId])
+  @@map("module_progress")
+}
+
+/// A resource linked to a program (optionally to one module) for students.
+model CourseMaterial {
+  id          String       @id @default(cuid())
+  programId   String
+  program     Program      @relation(fields: [programId], references: [id], onDelete: Cascade)
+  moduleId    String?
+  module      ProgramModule? @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  title       String
+  url         String
+  type        MaterialType @default(link)
+  createdById String?
+  createdBy   User?        @relation("MaterialCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+
+  @@index([programId])
+  @@map("course_material")
+}
+
+enum AttendanceStatus {
+  present
+  absent
+  late
+  excused
+}
+
+/// A scheduled class meeting for a batch. The free-text Batch.schedule remains
+/// a display summary; sessions are the source of truth for attendance.
+model BatchSession {
+  id        String   @id @default(cuid())
+  batchId   String
+  batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  startsAt  DateTime
+  endsAt    DateTime?
+  topic     String?
+  createdAt DateTime @default(now())
+
+  attendance AttendanceRecord[]
+
+  @@index([batchId, startsAt])
+  @@map("batch_session")
+}
+
+model AttendanceRecord {
+  id           String           @id @default(cuid())
+  sessionId    String
+  session      BatchSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  enrollmentId String
+  enrollment   Enrollment       @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  status       AttendanceStatus @default(present)
+  note         String?
+  markedById   String?
+  markedBy     User?            @relation("AttendanceMarkedBy", fields: [markedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([sessionId, enrollmentId])
+  @@index([enrollmentId])
+  @@map("attendance_record")
 }
 
 enum EnquiryStatus {
