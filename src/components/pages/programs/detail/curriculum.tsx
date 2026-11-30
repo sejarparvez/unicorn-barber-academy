@@ -8,7 +8,7 @@ export default function ProgramCurriculum({ program }: { program: Program }) {
 	return (
 		<section
 			aria-labelledby="program-curriculum-heading"
-			className="section-light relative overflow-hidden border-y border-border/60 bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="section-light relative overflow-hidden border-y border-border/60 bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -58,7 +58,7 @@ export default function ProgramCurriculum({ program }: { program: Program }) {
 					<aside className="space-y-4">
 						<Card className="border border-primary/25 bg-primary/[0.04]">
 							<CardContent>
-								<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+								<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 									You&apos;ll leave with
 								</p>
 								<p className="mt-4 text-balance font-semibold text-xl text-foreground leading-tight tracking-tight">
@@ -93,7 +93,7 @@ export default function ProgramCurriculum({ program }: { program: Program }) {
 										stroke={1.6}
 										aria-hidden="true"
 									/>
-									<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.2em]">
+									<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.2em]">
 										Who it&apos;s for
 									</p>
 								</div>
@@ -123,7 +123,7 @@ export default function ProgramCurriculum({ program }: { program: Program }) {
 										stroke={1.6}
 										aria-hidden="true"
 									/>
-									<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.2em]">
+									<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.2em]">
 										Where it leads
 									</p>
 								</div>

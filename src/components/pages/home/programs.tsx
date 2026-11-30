@@ -20,7 +20,7 @@ export default function Programs({ programs }: { programs: Program[] }) {
 	return (
 		<section
 			aria-labelledby="programs-heading"
-			className="section-light relative overflow-hidden bg-background px-4 py-24 lg:px-10"
+			className="section-light relative overflow-hidden bg-background px-4 py-14 sm:py-20 lg:py-24 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -123,7 +123,7 @@ function ProgramCard({ program }: { program: Program }) {
 							<li key={item}>
 								<Badge
 									variant="outline"
-									className="text-[10px] text-muted-foreground uppercase tracking-[0.14em]"
+									className="text-[11px] text-muted-foreground uppercase tracking-[0.14em]"
 								>
 									{item}
 								</Badge>

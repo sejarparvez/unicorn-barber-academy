@@ -41,7 +41,7 @@ export default function ProgramsIncluded() {
 	return (
 		<section
 			aria-labelledby="programs-included-heading"
-			className="relative overflow-hidden bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -102,7 +102,7 @@ export default function ProgramsIncluded() {
 					</p>
 					<Link
 						to={CONTACT_LINK.to}
-						className="group inline-flex shrink-0 items-center gap-1.5 font-semibold text-[10px] text-primary uppercase tracking-[0.16em]"
+						className="group inline-flex shrink-0 items-center gap-1.5 font-semibold text-[11px] text-primary uppercase tracking-[0.16em]"
 					>
 						{CONTACT_LINK.label}
 						<IconArrowRight

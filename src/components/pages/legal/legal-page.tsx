@@ -271,7 +271,7 @@ function MetaItem({
 		<div className="flex items-start gap-2.5">
 			<span className="mt-0.5 text-primary">{icon}</span>
 			<div>
-				<dt className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+				<dt className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
 					{label}
 				</dt>
 				<dd className="mt-0.5 text-foreground text-sm">{value}</dd>
@@ -414,7 +414,7 @@ export function ContactCard({
 				{icon}
 			</span>
 			<span className="min-w-0">
-				<span className="block font-semibold text-[10px] text-muted-foreground uppercase tracking-[0.2em]">
+				<span className="block font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.2em]">
 					{label}
 				</span>
 				<span className="mt-1 block break-words text-foreground text-sm">

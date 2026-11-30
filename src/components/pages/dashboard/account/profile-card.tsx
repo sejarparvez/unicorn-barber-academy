@@ -24,6 +24,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth-client';
 import { getInitials } from '@/lib/utils';
+import { setAccountImage } from '@/server/account';
 import { getAvatarUploadSignature } from '@/server/cloudinary';
 import { uploadAvatar } from './avatar-upload';
 import { type ProfileValues, profileSchema } from './schemas';
@@ -99,7 +100,8 @@ export function ProfileCard({ user }: ProfileCardProps) {
 			if (values.avatar) {
 				const signature = await getAvatarUploadSignature();
 				nextImage = await uploadAvatar(values.avatar, signature);
-				updates.image = nextImage;
+				await setAccountImage({ data: { image: nextImage } });
+				delete updates.image;
 			}
 
 			const result = await authClient.updateUser(updates);

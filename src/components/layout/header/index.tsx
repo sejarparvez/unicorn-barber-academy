@@ -63,7 +63,7 @@ export default function Header() {
 				isVisible ? 'translate-y-0' : '-translate-y-full',
 			)}
 		>
-			<div className="mx-auto flex h-16 max-w-8xl items-center justify-between px-4 sm:px-6 lg:px-16">
+			<div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-16">
 				{/* ── Left: mobile menu + logo ── */}
 				<div className="flex items-center gap-2">
 					{/* Mobile hamburger */}

@@ -12,6 +12,9 @@ function scrollToHeading(event: MouseEvent<HTMLAnchorElement>, id: string) {
 		return;
 	}
 	target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	// Move keyboard focus into the section the link points at, not just the eye.
+	target.tabIndex = -1;
+	target.focus({ preventScroll: true });
 	window.history.replaceState(null, '', `#${id}`);
 }
 

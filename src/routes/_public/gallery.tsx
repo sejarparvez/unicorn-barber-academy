@@ -5,9 +5,9 @@ import { breadcrumbSchema, webPageSchema } from '@/lib/schema';
 import { pageSeo } from '@/lib/seo';
 import { getProgramOptions } from '@/server/programs';
 
-const TITLE = 'Student Work & Gallery | Unicorn Barber Academy, Dhaka';
+const TITLE = 'Craft Preview & Gallery | Unicorn Barber Academy, Dhaka';
 const DESCRIPTION =
-	'Browse student work, live floor practice and classroom moments from Unicorn Barber Training Academy in Banasree, Dhaka — barbering, styling, colour and makeup.';
+	'Browse a preview of the barbering, styling, colour and makeup work taught at Unicorn Barber Training Academy in Banasree, Dhaka. Preview imagery is sourced from Unsplash.';
 
 export const Route = createFileRoute('/_public/gallery')({
 	loader: () => getProgramOptions(),
@@ -21,9 +21,9 @@ export const Route = createFileRoute('/_public/gallery')({
 			description: DESCRIPTION,
 			path: '/gallery',
 			keywords: [
-				'barber student work',
 				'barbering gallery Dhaka',
-				'makeup student portfolio',
+				'styling and makeup preview',
+				'crafts taught at Unicorn Academy',
 			],
 			jsonLd: [
 				webPageSchema({

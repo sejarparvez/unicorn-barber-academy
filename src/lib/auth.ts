@@ -6,13 +6,37 @@ import { resetPasswordEmail } from '@/components/emails/reset-password-email';
 import { verificationEmail } from '@/components/emails/verification-email';
 import { sendMail } from '@/server/mail';
 import { db } from './db';
+import { SITE } from './site';
 
-const appUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
+const configuredAppUrl = process.env.BETTER_AUTH_URL?.trim();
+
+if (!configuredAppUrl && import.meta.env.PROD) {
+	throw new Error(
+		'BETTER_AUTH_URL must be set in production (e.g. https://unicornbarberacademy.com).',
+	);
+}
+
+// The localhost fallback is for development only. In production the value is
+// required above, so no verification/reset link can silently point at localhost.
+const appUrl = configuredAppUrl || 'http://localhost:3000';
+
 const appOrigin = (() => {
 	try {
 		return new URL(appUrl).origin;
 	} catch {
-		return 'http://localhost:3000';
+		throw new Error(
+			`BETTER_AUTH_URL must be an absolute URL (received "${appUrl}").`,
+		);
+	}
+})();
+
+// The canonical site origin is always trusted too, so a deploy that uses a
+// different public domain still accepts its own auth callbacks.
+const siteOrigin = (() => {
+	try {
+		return new URL(SITE.url).origin;
+	} catch {
+		return null;
 	}
 })();
 
@@ -86,7 +110,9 @@ export const auth = betterAuth({
 			'/admin/stop-impersonating': { window: 60, max: 20 },
 		},
 	},
-	trustedOrigins: [appOrigin],
+	trustedOrigins: [
+		...new Set([appOrigin, ...(siteOrigin ? [siteOrigin] : [])]),
+	],
 
 	socialProviders: {
 		...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET

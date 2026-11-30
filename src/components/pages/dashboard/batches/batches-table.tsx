@@ -19,11 +19,19 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/format';
 import {
 	type AdminBatchSummary,
 	deleteBatch,
 	setBatchHidden,
 } from '@/server/admin/batches';
+import {
+	SortableHeader,
+	type SortColumn,
+	TablePagination,
+	TableToolbar,
+	useTableControls,
+} from '../table-controls';
 
 const STATUS_LABELS: Record<AdminBatchSummary['status'], string> = {
 	upcoming: 'Upcoming',
@@ -32,15 +40,21 @@ const STATUS_LABELS: Record<AdminBatchSummary['status'], string> = {
 	cancelled: 'Cancelled',
 };
 
-function formatDate(iso: string) {
-	return new Date(iso).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-	});
-}
+const COLUMNS: SortColumn<AdminBatchSummary>[] = [
+	{ key: 'program', label: 'Program', value: (row) => row.programTitle },
+	{ key: 'batch', label: 'Batch', value: (row) => row.name },
+	{ key: 'dates', label: 'Dates', value: (row) => row.startDate },
+	{ key: 'seats', label: 'Seats', value: (row) => row.seatsTaken },
+	{ key: 'status', label: 'Status', value: (row) => row.status },
+];
 
 export function BatchesTable({ batches }: { batches: AdminBatchSummary[] }) {
+	const controls = useTableControls(batches, {
+		searchText: (batch) => [batch.name, batch.programTitle, batch.status],
+		columns: COLUMNS,
+		initialSort: { key: 'dates', direction: 'desc' },
+	});
+
 	if (batches.length === 0) {
 		return (
 			<div className="rounded-xl border border-dashed border-border/70 bg-muted/20 px-6 py-16 text-center">
@@ -53,25 +67,41 @@ export function BatchesTable({ batches }: { batches: AdminBatchSummary[] }) {
 	}
 
 	return (
-		<div className="overflow-x-auto rounded-xl border border-border/70">
-			<table className="w-full min-w-[900px] text-left text-sm">
-				<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
-					<tr>
-						<th className="px-4 py-3">Program</th>
-						<th className="px-4 py-3">Batch</th>
-						<th className="px-4 py-3">Dates</th>
-						<th className="px-4 py-3">Seats</th>
-						<th className="px-4 py-3">Status</th>
-						<th className="px-4 py-3 text-right">Actions</th>
-					</tr>
-				</thead>
-				<tbody className="divide-y divide-border/60">
-					{batches.map((batch) => (
-						<BatchRow key={batch.id} batch={batch} />
-					))}
-				</tbody>
-			</table>
-		</div>
+		<>
+			<TableToolbar
+				query={controls.query}
+				onQueryChange={controls.updateQuery}
+				count={controls.total}
+				placeholder="Search batches"
+			/>
+			<div className="overflow-x-auto rounded-xl border border-border/70">
+				<table className="admin-table w-full min-w-[900px] text-left text-sm">
+					<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
+						<tr>
+							{COLUMNS.map((column) => (
+								<SortableHeader
+									key={column.key}
+									column={column}
+									sort={controls.sort}
+									onSort={controls.toggleSort}
+								/>
+							))}
+							<th className="px-4 py-3 text-right">Actions</th>
+						</tr>
+					</thead>
+					<tbody className="divide-y divide-border/60">
+						{controls.visible.map((batch) => (
+							<BatchRow key={batch.id} batch={batch} />
+						))}
+					</tbody>
+				</table>
+			</div>
+			<TablePagination
+				page={controls.page}
+				pageCount={controls.pageCount}
+				onPageChange={controls.setPage}
+			/>
+		</>
 	);
 }
 
@@ -115,8 +145,10 @@ function BatchRow({ batch }: { batch: AdminBatchSummary }) {
 
 	return (
 		<tr className="transition-colors hover:bg-muted/30">
-			<td className="px-4 py-4 text-muted-foreground">{batch.programTitle}</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4 text-muted-foreground" data-label="Program">
+				{batch.programTitle}
+			</td>
+			<td className="px-4 py-4" data-label="Batch">
 				<div className="flex flex-col gap-0.5">
 					<span className="font-medium text-foreground">{batch.name}</span>
 					<span className="text-muted-foreground text-xs">
@@ -124,14 +156,17 @@ function BatchRow({ batch }: { batch: AdminBatchSummary }) {
 					</span>
 				</div>
 			</td>
-			<td className="px-4 py-4 text-muted-foreground text-xs">
+			<td
+				className="px-4 py-4 text-muted-foreground text-xs"
+				data-label="Dates"
+			>
 				{formatDate(batch.startDate)}
 				{batch.endDate ? ` – ${formatDate(batch.endDate)}` : ''}
 			</td>
-			<td className="px-4 py-4 tabular-nums">
+			<td className="px-4 py-4 tabular-nums" data-label="Seats">
 				{batch.seatsTaken} / {batch.capacity}
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Status">
 				<div className="flex flex-wrap gap-1.5">
 					<Badge variant="outline" className="text-muted-foreground">
 						{STATUS_LABELS[batch.status]}
@@ -143,7 +178,7 @@ function BatchRow({ batch }: { batch: AdminBatchSummary }) {
 					) : null}
 				</div>
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Actions">
 				<div className="flex items-center justify-end gap-1">
 					<Button
 						variant="outline"

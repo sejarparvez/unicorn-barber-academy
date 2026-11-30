@@ -64,7 +64,7 @@ function PrintableCertificate({
 					onClick={handlePrint}
 					title={`Print ${name} certificate`}
 					aria-label={`Print ${name} certificate`}
-					className="inline-flex items-center gap-2 rounded-md border border-border/70 bg-white px-3 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.16em] transition-colors hover:border-primary/40 hover:text-primary"
+					className="inline-flex items-center gap-2 rounded-md border border-border/70 bg-white px-3 py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.16em] transition-colors hover:border-primary/40 hover:text-primary"
 				>
 					<IconPrinter className="size-3.5" stroke={1.8} />
 					Print

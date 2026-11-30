@@ -1,3 +1,5 @@
+import { formatDate } from '@/lib/format';
+
 export type PaymentMethod =
 	| 'cash'
 	| 'bkash'
@@ -59,9 +61,5 @@ export function paymentTotals(
 }
 
 export function formatPaymentDate(value: string) {
-	return new Date(value).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-	});
+	return formatDate(value);
 }

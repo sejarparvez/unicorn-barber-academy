@@ -22,9 +22,10 @@ export type GalleryImage = {
 	programSlug?: string;
 };
 
-// TODO: replace with permissioned academy photography before launch.
 // Preview imagery is served from Unsplash's imgix CDN, which unpic detects
-// automatically and resizes for each breakpoint.
+// automatically and resizes for each breakpoint. The gallery page discloses
+// this above the grid; replace with permissioned academy photography when it
+// becomes available.
 const unsplash = (id: string) => `https://images.unsplash.com/${id}`;
 
 export const GALLERY_IMAGES: GalleryImage[] = [

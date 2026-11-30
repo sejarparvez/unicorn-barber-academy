@@ -35,6 +35,11 @@ import {
 	setEnquiryStatus,
 	updateEnquiryNote,
 } from '@/server/admin/enquiries';
+import {
+	TablePagination,
+	TableToolbar,
+	useTableControls,
+} from '../table-controls';
 
 const STATUS_BADGE: Record<EnquiryStatus, string> = {
 	new: 'border-primary/30 text-primary',
@@ -70,8 +75,25 @@ export function EnquiriesList({
 			? enquiries
 			: enquiries.filter((enquiry) => enquiry.status === filter);
 
+	const controls = useTableControls(filtered, {
+		searchText: (enquiry) => [
+			enquiry.name,
+			enquiry.email,
+			enquiry.phone ?? '',
+			enquiry.interestLabel,
+			enquiry.message,
+		],
+		columns: [],
+	});
+
 	return (
 		<div className="flex flex-col gap-5">
+			<TableToolbar
+				query={controls.query}
+				onQueryChange={controls.updateQuery}
+				count={controls.total}
+				placeholder="Search enquiries"
+			/>
 			<div className="flex flex-wrap gap-2">
 				{(['all', ...ENQUIRY_STATUSES] as const).map((key) => (
 					<Button
@@ -105,11 +127,18 @@ export function EnquiriesList({
 					</p>
 				</div>
 			) : (
-				<ul className="flex flex-col gap-4">
-					{filtered.map((enquiry) => (
-						<EnquiryCard key={enquiry.id} enquiry={enquiry} />
-					))}
-				</ul>
+				<>
+					<ul className="flex flex-col gap-4">
+						{controls.visible.map((enquiry) => (
+							<EnquiryCard key={enquiry.id} enquiry={enquiry} />
+						))}
+					</ul>
+					<TablePagination
+						page={controls.page}
+						pageCount={controls.pageCount}
+						onPageChange={controls.setPage}
+					/>
+				</>
 			)}
 		</div>
 	);

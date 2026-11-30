@@ -9,6 +9,7 @@ import {
 import { ensureAdmin } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
 import type { Prisma } from '../../../prisma/generated/prisma/client';
+import { summarizeFinances } from '../payment-totals';
 
 const PAYMENT_INCLUDE = {
 	enrollment: {
@@ -71,15 +72,14 @@ export const getAdminPayments = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<AdminPayments> => {
 		await ensureAdmin();
 
-		const [rows, activeEnrollments] = await Promise.all([
+		const [rows, enrollments] = await Promise.all([
 			db.payment.findMany({
 				orderBy: [{ paidAt: 'desc' }, { createdAt: 'desc' }],
 				include: PAYMENT_INCLUDE,
 			}),
 			db.enrollment.findMany({
-				where: { status: 'active' },
 				select: {
-					id: true,
+					status: true,
 					batch: { select: { program: { select: { price: true } } } },
 					payments: { select: { amount: true } },
 				},
@@ -87,22 +87,15 @@ export const getAdminPayments = createServerFn({ method: 'GET' }).handler(
 		]);
 
 		const payments = rows.map(toAdminPayment);
-
-		const outstanding = activeEnrollments.reduce((sum, enrollment) => {
-			const paid = enrollment.payments.reduce(
-				(total, payment) => total + payment.amount,
-				0,
-			);
-			return sum + Math.max(enrollment.batch.program.price - paid, 0);
-		}, 0);
+		const finances = summarizeFinances(enrollments);
 
 		return {
 			payments,
 			stats: {
-				collected: payments.reduce((sum, payment) => sum + payment.amount, 0),
-				outstanding,
+				collected: finances.collected,
+				outstanding: finances.outstanding,
 				paymentCount: payments.length,
-				enrolledStudents: activeEnrollments.length,
+				enrolledStudents: finances.activeStudents,
 			},
 		};
 	},

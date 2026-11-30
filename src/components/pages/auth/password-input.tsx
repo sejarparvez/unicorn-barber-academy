@@ -14,14 +14,14 @@ export function PasswordInput({
 			<Input
 				{...props}
 				type={visible ? 'text' : 'password'}
-				className={cn('pr-10', className)}
+				className={cn('pr-12', className)}
 			/>
 			<button
 				type="button"
 				onClick={() => setVisible((current) => !current)}
 				aria-label={visible ? 'Hide password' : 'Show password'}
 				aria-pressed={visible}
-				className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground"
+				className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground"
 			>
 				{visible ? (
 					<IconEyeOff className="h-4 w-4" stroke={1.75} />

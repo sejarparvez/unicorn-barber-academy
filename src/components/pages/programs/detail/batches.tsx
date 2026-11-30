@@ -22,7 +22,7 @@ export default function ProgramBatches({
 	return (
 		<section
 			aria-labelledby="program-batches-heading"
-			className="relative overflow-hidden border-y border-border/60 bg-muted/30 px-4 py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden border-y border-border/60 bg-muted/30 px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div className="relative mx-auto max-w-7xl">
 				<SectionHeading
@@ -80,7 +80,7 @@ function BatchCard({ batch }: { batch: ProgramBatch }) {
 						<div className="flex flex-col gap-1.5">
 							<Badge
 								variant="outline"
-								className="w-fit border-primary/30 text-[9px] text-primary uppercase tracking-[0.16em]"
+								className="w-fit border-primary/30 text-[10px] sm:text-[11px] text-primary uppercase tracking-[0.16em]"
 							>
 								{batch.name}
 							</Badge>
@@ -150,7 +150,7 @@ function BatchCard({ batch }: { batch: ProgramBatch }) {
 						) : (
 							<Button
 								nativeButton={false}
-								className="glow-gold h-10 w-full gap-2 font-semibold text-[12px] tracking-[0.16em]"
+								className="glow-gold h-11 w-full gap-2 font-semibold text-xs tracking-[0.16em] md:h-10"
 								render={<Link to="/enroll" search={{ batch: batch.id }} />}
 							>
 								APPLY FOR THIS BATCH

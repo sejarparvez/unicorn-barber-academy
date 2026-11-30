@@ -5,8 +5,10 @@ import {
 	IconBrandX,
 	IconCheck,
 	IconLink,
+	IconShare,
 } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 type ShareTarget = {
@@ -44,7 +46,7 @@ const TARGETS: ShareTarget[] = [
 ];
 
 const ICON_BUTTON =
-	'inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60';
+	'inline-flex size-11 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:size-9';
 
 /**
  * Native share sheet where available, otherwise a row of network buttons plus
@@ -92,15 +94,36 @@ export function ShareButtons({
 			await navigator.clipboard.writeText(url);
 			setCopied(true);
 		} catch {
-			// Clipboard can be blocked (insecure context, denied permission).
+			toast.error(
+				'Could not copy the link. Select the address bar and copy it manually.',
+			);
+		}
+	};
+
+	const nativeShare = async () => {
+		try {
+			await navigator.share({ title, url: currentUrl() });
+		} catch {
+			// The user dismissed the share sheet — nothing to report.
 		}
 	};
 
 	return (
 		<div className={cn('flex items-center gap-2', className)}>
-			<span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+			<span className="font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
 				Share
 			</span>
+			{typeof navigator !== 'undefined' &&
+			typeof (navigator as { share?: unknown }).share === 'function' ? (
+				<button
+					type="button"
+					aria-label="Share this article"
+					onClick={() => void nativeShare()}
+					className={ICON_BUTTON}
+				>
+					<IconShare className="size-4" stroke={1.75} aria-hidden />
+				</button>
+			) : null}
 			{TARGETS.map((target) => (
 				<button
 					key={target.label}

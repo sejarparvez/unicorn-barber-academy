@@ -9,7 +9,7 @@ import { breadcrumbSchema, itemListSchema, webPageSchema } from '@/lib/schema';
 import { pageSeo } from '@/lib/seo';
 import { getPostCategoryCounts, getPublishedPosts } from '@/server/posts';
 
-type BlogSearch = { page?: number; category?: PostCategory };
+type BlogSearch = { page?: number; category?: PostCategory; q?: string };
 
 const CATEGORY_DESCRIPTIONS: Record<PostCategory, string> = {
 	barbering:
@@ -34,19 +34,26 @@ function isCategory(value: unknown): value is PostCategory {
 export const Route = createFileRoute('/_public/blog/')({
 	validateSearch: (search: Record<string, unknown>): BlogSearch => {
 		const page = Number.parseInt(String(search.page ?? ''), 10);
+		const q = typeof search.q === 'string' ? search.q.trim().slice(0, 80) : '';
 		return {
 			...(Number.isInteger(page) && page > 1 ? { page } : {}),
 			...(isCategory(search.category) ? { category: search.category } : {}),
+			...(q ? { q } : {}),
 		};
 	},
 	loaderDeps: ({ search }) => ({
 		page: search.page,
 		category: isCategory(search.category) ? search.category : undefined,
+		q: search.q,
 	}),
 	loader: async ({ deps }) => {
 		const [posts, categoryCounts] = await Promise.all([
 			getPublishedPosts({
-				data: { page: deps.page ?? 1, category: deps.category },
+				data: {
+					page: deps.page ?? 1,
+					category: deps.category,
+					q: deps.q,
+				},
 			}),
 			getPostCategoryCounts(),
 		]);
@@ -65,6 +72,8 @@ export const Route = createFileRoute('/_public/blog/')({
 			? match.search.category
 			: undefined;
 		const categoryLabel = category ? POST_CATEGORY_LABELS[category] : null;
+		const q =
+			typeof match.search.q === 'string' ? match.search.q.slice(0, 80) : '';
 
 		const title = categoryLabel
 			? `${categoryLabel} Articles & Guides | Unicorn Barber Academy`
@@ -82,6 +91,9 @@ export const Route = createFileRoute('/_public/blog/')({
 		}
 		if (page > 1) {
 			params.set('page', String(page));
+		}
+		if (q) {
+			params.set('q', q);
 		}
 		const query = params.toString();
 		const path = query ? `/blog?${query}` : '/blog';
@@ -130,6 +142,11 @@ export const Route = createFileRoute('/_public/blog/')({
 
 		return {
 			...seo,
+			...(q
+				? {
+						meta: [...seo.meta, { name: 'robots', content: 'noindex, follow' }],
+					}
+				: {}),
 			links: [
 				...seo.links,
 				{ rel: 'alternate', type: 'application/rss+xml', href: '/rss.xml' },
@@ -141,7 +158,7 @@ export const Route = createFileRoute('/_public/blog/')({
 
 function BlogRoute() {
 	const { posts, categoryCounts } = Route.useLoaderData();
-	const { page = 1, category } = Route.useSearch();
+	const { page = 1, category, q } = Route.useSearch();
 
 	return (
 		<BlogIndex
@@ -149,6 +166,7 @@ function BlogRoute() {
 			categoryCounts={categoryCounts}
 			activeCategory={category}
 			page={page}
+			q={q}
 		/>
 	);
 }

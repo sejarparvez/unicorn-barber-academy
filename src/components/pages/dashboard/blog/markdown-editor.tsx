@@ -165,6 +165,7 @@ export function MarkdownEditor({
 						type="button"
 						variant="ghost"
 						size="icon-sm"
+						className="size-9 md:size-8"
 						title={tool.title}
 						aria-label={tool.title}
 						onClick={tool.run}
@@ -188,7 +189,7 @@ export function MarkdownEditor({
 							onClick={() => setViewMode(item.mode)}
 							aria-pressed={viewMode === item.mode}
 							className={cn(
-								'flex items-center gap-1 px-2 py-1 font-medium text-xs transition-colors',
+								'flex min-h-11 items-center gap-1 px-3 py-2 font-medium text-xs transition-colors md:min-h-0 md:px-2 md:py-1',
 								viewMode === item.mode
 									? 'bg-primary text-primary-foreground'
 									: 'text-muted-foreground hover:bg-muted',
@@ -211,17 +212,17 @@ export function MarkdownEditor({
 			) : null}
 
 			{viewMode === 'split' ? (
-				<div className="flex min-h-[420px]">
+				<div className="flex min-h-[420px] flex-col md:flex-row">
 					<EditorTextarea
 						id={id}
 						textareaRef={textareaRef}
 						value={value}
 						onChange={onChange}
 						disabled={disabled || uploading}
-						className="w-1/2 resize-y border-border border-r"
+						className="min-h-[320px] w-full resize-y border-border border-b md:min-h-0 md:w-1/2 md:border-b-0 md:border-r"
 					/>
 					<div
-						className="article-body w-1/2 overflow-y-auto px-4 py-4"
+						className="article-body min-h-[320px] w-full overflow-y-auto px-4 py-4 md:min-h-0 md:w-1/2"
 						// biome-ignore lint/security/noDangerouslySetInnerHtml: admin-only preview; public output is sanitized server-side
 						dangerouslySetInnerHTML={{ __html: previewHtml }}
 					/>
@@ -277,7 +278,7 @@ function EditorTextarea({
 			placeholder={'## Section heading\n\nWrite in Markdown…'}
 			spellCheck
 			className={cn(
-				'bg-transparent px-4 py-3 font-mono text-sm leading-relaxed outline-none placeholder:text-muted-foreground/60',
+				'bg-transparent px-4 py-3 font-mono text-base leading-relaxed outline-none placeholder:text-muted-foreground/60 md:text-sm',
 				className,
 			)}
 		/>

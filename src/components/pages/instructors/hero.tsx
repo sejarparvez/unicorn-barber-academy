@@ -1,17 +1,15 @@
 import {
 	IconArrowRight,
 	IconChevronRight,
-	IconQuote,
 	IconSchool,
 	IconScissors,
 	IconUsers,
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import { Avatar, AvatarFallback, AvatarGroup } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { INSTRUCTORS } from '@/data/instructors';
-import { cn, getInitials } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 // Destinations are `string`-typed on purpose: routes are added incrementally,
 // so literal paths would fail type-checking until each page exists.
@@ -26,18 +24,16 @@ const FACTS = [
 	{ icon: IconSchool, label: 'Working professionals, not lecturers' },
 ];
 
-const combinedYears = INSTRUCTORS.reduce(
-	(total, instructor) => total + instructor.years,
-	0,
-);
+const departmentCount = new Set(INSTRUCTORS.map((item) => item.department))
+	.size;
 
 const FACULTY_STATS = [
 	{
 		value: String(INSTRUCTORS.length).padStart(2, '0'),
-		label: 'Working instructors',
+		label: 'Teaching areas',
 	},
 	{ value: '1:8', label: 'Instructor ratio' },
-	{ value: `${combinedYears}+`, label: 'Years on the floor' },
+	{ value: String(departmentCount).padStart(2, '0'), label: 'Departments' },
 ];
 
 export default function InstructorsHero() {
@@ -133,7 +129,7 @@ export default function InstructorsHero() {
 						/>
 
 						<div className="flex items-center justify-between gap-4">
-							<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+							<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 								Faculty at a glance
 							</p>
 							<IconScissors
@@ -143,34 +139,19 @@ export default function InstructorsHero() {
 							/>
 						</div>
 
-						<figure className="mt-6">
-							<IconQuote
+						<div className="mt-6">
+							<IconScissors
 								className="size-7 text-primary/40"
 								stroke={1.5}
 								aria-hidden="true"
 							/>
-							<blockquote className="mt-3 text-pretty text-foreground/85 text-lg leading-snug tracking-tight">
-								&ldquo;{featured.quote}&rdquo;
-							</blockquote>
-							<figcaption className="mt-4 flex items-center gap-3">
-								<Avatar
-									size="lg"
-									className="border border-primary/30 bg-primary/10"
-								>
-									<AvatarFallback className="bg-primary/10 font-semibold text-primary text-xs">
-										{getInitials(featured.name)}
-									</AvatarFallback>
-								</Avatar>
-								<span className="min-w-0">
-									<span className="block truncate font-semibold text-foreground text-sm">
-										{featured.name}
-									</span>
-									<span className="mt-0.5 block truncate text-muted-foreground text-xs">
-										{featured.role}
-									</span>
-								</span>
-							</figcaption>
-						</figure>
+							<p className="mt-3 text-pretty text-foreground/85 text-lg leading-snug tracking-tight">
+								{featured.quote}
+							</p>
+							<p className="mt-4 text-muted-foreground text-xs">
+								{featured.role}
+							</p>
+						</div>
 
 						<Separator className="my-6 bg-border/60" />
 
@@ -178,12 +159,12 @@ export default function InstructorsHero() {
 							{FACULTY_STATS.map((stat) => (
 								<div
 									key={stat.label}
-									className="flex flex-col items-center gap-1 px-2 text-center"
+									className="flex flex-col items-center gap-1 px-1 text-center sm:px-2"
 								>
 									<dd className="font-bold text-xl text-primary tracking-tight sm:text-2xl">
 										{stat.value}
 									</dd>
-									<dt className="font-semibold text-[8px] text-muted-foreground uppercase leading-snug tracking-[0.16em]">
+									<dt className="font-semibold text-[11px] text-muted-foreground uppercase leading-snug tracking-[0.1em] sm:text-[11px] sm:tracking-[0.16em]">
 										{stat.label}
 									</dt>
 								</div>
@@ -191,20 +172,21 @@ export default function InstructorsHero() {
 						</dl>
 
 						<div className="mt-6 flex items-center gap-3 border-border/60 border-t pt-5">
-							<AvatarGroup>
+							<div className="flex items-center -space-x-1.5">
 								{INSTRUCTORS.map((instructor) => (
-									<Avatar
+									<span
 										key={instructor.slug}
-										size="sm"
-										className="size-8"
 										title={instructor.name}
+										className="flex size-8 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary"
 									>
-										<AvatarFallback className="bg-primary/10 font-semibold text-[9px] text-primary">
-											{getInitials(instructor.name)}
-										</AvatarFallback>
-									</Avatar>
+										<instructor.icon
+											className="size-3.5"
+											stroke={1.75}
+											aria-hidden="true"
+										/>
+									</span>
 								))}
-							</AvatarGroup>
+							</div>
 							<p className="text-muted-foreground text-xs leading-relaxed">
 								One floor, one standard: you leave ready for the chair.
 							</p>

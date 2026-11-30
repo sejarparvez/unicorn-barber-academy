@@ -149,7 +149,7 @@ function RouteComponent() {
 							type="button"
 							variant="outline"
 							size="sm"
-							className="w-full"
+							className="h-11 w-full md:h-8"
 							disabled={isSubmitting}
 							onClick={() =>
 								router.navigate({
@@ -216,7 +216,7 @@ function RouteComponent() {
 								<FieldLabel htmlFor="password">Password</FieldLabel>
 								<Link
 									to="/auth/forgot-password"
-									className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+									className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
 								>
 									Forgot password?
 								</Link>

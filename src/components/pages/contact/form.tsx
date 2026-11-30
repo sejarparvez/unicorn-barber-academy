@@ -125,14 +125,19 @@ function ContactForm({ programs }: { programs: ProgramOption[] }) {
 
 	if (submitted) {
 		return (
-			<Card className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 border border-primary/25 bg-card shadow-sm ring-0">
+			<Card
+				role="status"
+				aria-live="polite"
+				className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 border border-primary/25 bg-card shadow-sm ring-0"
+			>
 				<CardContent className="flex flex-col items-center px-6 py-14 text-center sm:px-10">
 					<span className="flex size-14 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary">
 						<IconCheck className="size-7" stroke={2} aria-hidden="true" />
 					</span>
 
 					<h3
-						className="mt-5 font-bold text-2xl text-foreground tracking-tight"
+						tabIndex={-1}
+						className="mt-5 font-bold text-2xl text-foreground tracking-tight outline-none"
 						style={{ fontFamily: 'var(--font-heading)' }}
 					>
 						Thanks, {submitted.name.split(' ')[0]}.

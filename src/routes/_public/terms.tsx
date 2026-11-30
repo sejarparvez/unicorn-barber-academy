@@ -43,7 +43,7 @@ export const Route = createFileRoute('/_public/terms')({
 	component: TermsPage,
 });
 
-const LAST_UPDATED = 'August 2025';
+const LAST_UPDATED = '30 November 2026';
 
 const PRIVACY: Destination = { label: 'Privacy Policy', to: '/privacy' };
 

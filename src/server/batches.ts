@@ -6,6 +6,9 @@ import type { ProgramBatch } from '@/components/pages/programs/types';
 import { ensureSession } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
 import type { Prisma } from '../../prisma/generated/prisma/client';
+import { assertProgramVisible } from './guards';
+import { rateLimit } from './rate-limit';
+import { withTransactionRetry } from './unique-retry';
 
 /** Batches students can still apply to. */
 const OPEN_STATUSES = ['upcoming', 'running'] as const;
@@ -154,73 +157,87 @@ export const applyToBatch = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => applySchema.parse(input))
 	.handler(async ({ data }): Promise<{ id: string }> => {
 		const session = await ensureSession();
+		rateLimit('apply-to-batch', 10, 60_000);
 
-		const batch = await db.batch.findFirst({
-			where: {
-				id: data.batchId,
-				hidden: false,
-				status: { in: [...OPEN_STATUSES] },
-			},
-			include: BATCH_INCLUDE,
-		});
+		return withTransactionRetry(() =>
+			db.$transaction(
+				async (tx) => {
+					const batch = await tx.batch.findFirst({
+						where: {
+							id: data.batchId,
+							hidden: false,
+							status: { in: [...OPEN_STATUSES] },
+						},
+						include: {
+							...BATCH_INCLUDE,
+							program: { select: { hidden: true } },
+						},
+					});
 
-		if (!batch) {
-			throw new Error('This batch is no longer accepting applications.');
-		}
+					if (!batch) {
+						throw new Error('This batch is no longer accepting applications.');
+					}
 
-		if (batch._count.enrollments >= batch.capacity) {
-			throw new Error('This batch is full. Please choose another batch.');
-		}
+					assertProgramVisible(batch.program.hidden);
 
-		const existing = await db.enrollment.findUnique({
-			where: {
-				userId_batchId: { userId: session.user.id, batchId: batch.id },
-			},
-			select: { id: true },
-		});
+					if (batch._count.enrollments >= batch.capacity) {
+						throw new Error('This batch is full. Please choose another batch.');
+					}
 
-		if (existing) {
-			throw new Error('You have already applied to this batch.');
-		}
+					const existing = await tx.enrollment.findUnique({
+						where: {
+							userId_batchId: { userId: session.user.id, batchId: batch.id },
+						},
+						select: { id: true },
+					});
 
-		const enrollment = await db.enrollment.create({
-			data: {
-				userId: session.user.id,
-				batchId: batch.id,
-				status: 'applied',
-				fullName: data.fullName,
-				fatherName: data.fatherName,
-				motherName: data.motherName,
-				dateOfBirth: new Date(data.dateOfBirth),
-				nationality: data.nationality,
-				gender: data.gender,
-				nidNumber: data.nidNumber,
-				phone: data.phone,
-				whatsapp: data.whatsapp?.length ? data.whatsapp : null,
-				presentAddress: data.presentAddress,
-				permanentAddress: data.permanentAddress,
-				emergencyName: data.emergencyName,
-				emergencyRelation: data.emergencyRelation,
-				emergencyMobile: data.emergencyMobile,
-				emergencyAddress: data.emergencyAddress?.length
-					? data.emergencyAddress
-					: null,
-				education: data.education,
-				hasBarberingExperience: data.hasBarberingExperience,
-				barberingExperienceDuration:
-					data.hasBarberingExperience &&
-					data.barberingExperienceDuration?.length
-						? data.barberingExperienceDuration
-						: null,
-				hasPreviousTraining: data.hasPreviousTraining,
-				previousTrainingInstitution:
-					data.hasPreviousTraining && data.previousTrainingInstitution?.length
-						? data.previousTrainingInstitution
-						: null,
-				goal: data.goal,
-			},
-			select: { id: true },
-		});
+					if (existing) {
+						throw new Error('You have already applied to this batch.');
+					}
 
-		return { id: enrollment.id };
+					const enrollment = await tx.enrollment.create({
+						data: {
+							userId: session.user.id,
+							batchId: batch.id,
+							status: 'applied',
+							fullName: data.fullName,
+							fatherName: data.fatherName,
+							motherName: data.motherName,
+							dateOfBirth: new Date(data.dateOfBirth),
+							nationality: data.nationality,
+							gender: data.gender,
+							nidNumber: data.nidNumber,
+							phone: data.phone,
+							whatsapp: data.whatsapp?.length ? data.whatsapp : null,
+							presentAddress: data.presentAddress,
+							permanentAddress: data.permanentAddress,
+							emergencyName: data.emergencyName,
+							emergencyRelation: data.emergencyRelation,
+							emergencyMobile: data.emergencyMobile,
+							emergencyAddress: data.emergencyAddress?.length
+								? data.emergencyAddress
+								: null,
+							education: data.education,
+							hasBarberingExperience: data.hasBarberingExperience,
+							barberingExperienceDuration:
+								data.hasBarberingExperience &&
+								data.barberingExperienceDuration?.length
+									? data.barberingExperienceDuration
+									: null,
+							hasPreviousTraining: data.hasPreviousTraining,
+							previousTrainingInstitution:
+								data.hasPreviousTraining &&
+								data.previousTrainingInstitution?.length
+									? data.previousTrainingInstitution
+									: null,
+							goal: data.goal,
+						},
+						select: { id: true },
+					});
+
+					return { id: enrollment.id };
+				},
+				{ isolationLevel: 'Serializable' },
+			),
+		);
 	});

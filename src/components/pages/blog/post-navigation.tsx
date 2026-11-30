@@ -25,7 +25,7 @@ export function PostNavigation({
 					params={{ slug: older.slug }}
 					className="group flex flex-col gap-2 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
 				>
-					<span className="flex items-center gap-2 font-semibold text-[10px] text-muted-foreground uppercase tracking-[0.18em] transition-colors group-hover:text-primary">
+					<span className="flex items-center gap-2 font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em] transition-colors group-hover:text-primary">
 						<IconArrowLeft className="size-3.5" stroke={1.75} aria-hidden />
 						Older post
 					</span>
@@ -43,7 +43,7 @@ export function PostNavigation({
 					params={{ slug: newer.slug }}
 					className="group flex flex-col gap-2 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/50 sm:items-end sm:text-right"
 				>
-					<span className="flex items-center gap-2 font-semibold text-[10px] text-muted-foreground uppercase tracking-[0.18em] transition-colors group-hover:text-primary">
+					<span className="flex items-center gap-2 font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em] transition-colors group-hover:text-primary">
 						Newer post
 						<IconArrowRight className="size-3.5" stroke={1.75} aria-hidden />
 					</span>

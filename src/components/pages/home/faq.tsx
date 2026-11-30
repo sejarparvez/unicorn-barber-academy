@@ -18,7 +18,7 @@ export default function Faq() {
 	return (
 		<section
 			aria-labelledby="faq-heading"
-			className="section-light relative overflow-hidden bg-background px-4 py-24 lg:px-10"
+			className="section-light relative overflow-hidden bg-background px-4 py-14 sm:py-20 lg:py-24 lg:px-10"
 		>
 			<div
 				aria-hidden="true"

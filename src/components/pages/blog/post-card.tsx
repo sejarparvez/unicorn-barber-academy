@@ -44,12 +44,12 @@ export function PostCard({
 						</span>
 					)}
 
-					<span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 font-semibold text-[10px] text-primary uppercase tracking-[0.14em] backdrop-blur">
+					<span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 font-semibold text-[11px] text-primary uppercase tracking-[0.14em] backdrop-blur">
 						{POST_CATEGORY_LABELS[post.category]}
 					</span>
 
 					{post.featured ? (
-						<span className="absolute top-3 right-3 rounded-full bg-primary px-2.5 py-1 font-semibold text-[10px] text-primary-foreground uppercase tracking-[0.14em]">
+						<span className="absolute top-3 right-3 rounded-full bg-primary px-2.5 py-1 font-semibold text-[11px] text-primary-foreground uppercase tracking-[0.14em]">
 							Featured
 						</span>
 					) : null}

@@ -15,6 +15,16 @@ export type MailInput = {
 	html: string;
 };
 
+/** Escapes user-controlled values before embedding them in an email body. */
+export function escapeHtml(value: string): string {
+	return value
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;')
+		.replaceAll('"', '&quot;')
+		.replaceAll("'", '&#39;');
+}
+
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 
 function fromAddress(): string {

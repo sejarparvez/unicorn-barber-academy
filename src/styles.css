@@ -2,7 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
-@import "@fontsource/pinyon-script/latin-400.css";
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -319,6 +318,49 @@
       0 0 0 1px color-mix(in oklch, var(--primary) 40%, transparent),
       0 4px 24px color-mix(in oklch, var(--primary) 35%, transparent);
     transform: translateY(-1px);
+  }
+}
+
+/* Admin tables: stack rows into labelled cards on phones so Actions are
+   reachable without horizontal scrolling. Each <td> supplies its own label. */
+@media (max-width: 639px) {
+  .admin-table {
+    display: block;
+    min-width: 0 !important;
+    width: 100%;
+  }
+  .admin-table thead {
+    display: none;
+  }
+  .admin-table tbody,
+  .admin-table tr {
+    display: block;
+    width: 100%;
+  }
+  .admin-table tr {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .admin-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.35rem 0;
+    border: 0;
+  }
+  .admin-table td::before {
+    content: attr(data-label);
+    flex: 0 0 35%;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .admin-table td > * {
+    min-width: 0;
   }
 }
 

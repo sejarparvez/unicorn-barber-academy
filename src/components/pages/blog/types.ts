@@ -4,6 +4,8 @@
  * untyped, and dates always cross as ISO strings.
  */
 
+import { formatDate } from '@/lib/format';
+
 export const POST_CATEGORY_VALUES = [
 	'barbering',
 	'styling',
@@ -115,11 +117,7 @@ export function deriveExcerpt(markdown: string): string | null {
 
 /** Formats an ISO date for bylines, e.g. 12 Nov 2026. */
 export function formatPostDate(iso: string): string {
-	return new Date(iso).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-	});
+	return formatDate(iso);
 }
 
 const HTML_ENTITIES: Record<string, string> = {

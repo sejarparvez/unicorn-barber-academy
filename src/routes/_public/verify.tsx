@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/card';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { formatDate } from '@/lib/format';
 import { breadcrumbSchema, webPageSchema } from '@/lib/schema';
 import { pageSeo } from '@/lib/seo';
 import { verifyCertificate } from '@/server/certificates';
@@ -25,9 +26,10 @@ const DESCRIPTION =
 	'Check that a Unicorn Barber Training Academy certificate is genuine using the certificate number printed on it.';
 
 export const Route = createFileRoute('/_public/verify')({
-	validateSearch: (search: Record<string, unknown>): { no?: string } => ({
-		no: typeof search.no === 'string' ? search.no : undefined,
-	}),
+	validateSearch: (search: Record<string, unknown>): { no?: string } => {
+		const value = typeof search.no === 'string' ? search.no.trim() : '';
+		return { no: value.length > 0 && value.length <= 60 ? value : undefined };
+	},
 	loaderDeps: ({ search }) => ({ no: search.no }),
 	loader: async ({ deps }) => {
 		if (!deps.no) {
@@ -62,14 +64,6 @@ export const Route = createFileRoute('/_public/verify')({
 	},
 	component: RouteComponent,
 });
-
-function formatDate(iso: string) {
-	return new Date(iso).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-	});
-}
 
 function RouteComponent() {
 	const navigate = useNavigate();
@@ -122,6 +116,8 @@ function RouteComponent() {
 
 			{result ? (
 				<Card
+					role="status"
+					aria-live="polite"
 					className={
 						result.revoked
 							? 'border border-destructive/30'
@@ -175,7 +171,9 @@ function RouteComponent() {
 							</div>
 							<div className="flex items-center justify-between gap-4 py-2.5">
 								<dt className="text-muted-foreground">Issued</dt>
-								<dd className="font-medium">{formatDate(result.issuedAt)}</dd>
+								<dd className="font-medium">
+									{formatDate(result.issuedAt, 'long')}
+								</dd>
 							</div>
 							<div className="flex items-center justify-between gap-4 py-2.5">
 								<dt className="text-muted-foreground">Status</dt>

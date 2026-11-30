@@ -14,7 +14,14 @@ export const paymentSchema = z.object({
 		.trim()
 		.max(120, 'Reference must be 120 characters or fewer.'),
 	note: z.string().trim().max(500, 'Note must be 500 characters or fewer.'),
-	paidAt: z.string().trim().min(1, 'Choose the payment date.'),
+	paidAt: z.iso
+		.date('Choose a valid payment date.')
+		.refine(
+			(value) =>
+				value <=
+				new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+			'Payment date cannot be in the future.',
+		),
 });
 
 export type PaymentFormValues = z.infer<typeof paymentSchema>;

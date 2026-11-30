@@ -48,6 +48,7 @@ function toSummary(row: SummaryRow): PostSummary {
 const listSchema = z.object({
 	page: z.number().int().min(1).max(500).optional(),
 	category: z.enum(POST_CATEGORY_VALUES).optional(),
+	q: z.string().trim().max(80).optional(),
 });
 
 export const getPublishedPosts = createServerFn({ method: 'GET' })
@@ -57,6 +58,15 @@ export const getPublishedPosts = createServerFn({ method: 'GET' })
 		const where: Prisma.PostWhereInput = {
 			status: 'published',
 			...(data.category ? { category: data.category } : {}),
+			...(data.q
+				? {
+						OR: [
+							{ title: { contains: data.q, mode: 'insensitive' as const } },
+							{ excerpt: { contains: data.q, mode: 'insensitive' as const } },
+							{ tags: { has: data.q } },
+						],
+					}
+				: {}),
 		};
 
 		const [total, rows] = await Promise.all([

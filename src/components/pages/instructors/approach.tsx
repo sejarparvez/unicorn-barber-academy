@@ -44,7 +44,7 @@ export default function InstructorsApproach() {
 	return (
 		<section
 			aria-labelledby="approach-heading"
-			className="relative overflow-hidden border-border border-b bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden border-border border-b bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -88,7 +88,7 @@ export default function InstructorsApproach() {
 								<span className="block font-semibold text-foreground text-xs">
 									{featured.name}
 								</span>
-								<span className="mt-0.5 block text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+								<span className="mt-0.5 block text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 									{featured.role}
 								</span>
 							</span>
@@ -100,7 +100,7 @@ export default function InstructorsApproach() {
 							<li key={tag}>
 								<Badge
 									variant="outline"
-									className="text-[9px] text-muted-foreground uppercase tracking-[0.14em]"
+									className="text-[10px] sm:text-[11px] text-muted-foreground uppercase tracking-[0.14em]"
 								>
 									{tag}
 								</Badge>
@@ -111,10 +111,10 @@ export default function InstructorsApproach() {
 
 				<div>
 					<div className="flex items-center justify-between gap-4 border-border/60 border-b pb-4">
-						<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+						<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 							The class rhythm
 						</p>
-						<span className="font-mono text-[10px] text-muted-foreground/50 tracking-[0.2em]">
+						<span className="font-mono text-[11px] text-muted-foreground/50 tracking-[0.2em]">
 							01 — 04
 						</span>
 					</div>
@@ -126,7 +126,7 @@ export default function InstructorsApproach() {
 								className="group grid grid-cols-[auto_1fr] gap-5 py-7"
 							>
 								<div className="flex flex-col items-center gap-3">
-									<span className="font-mono text-[10px] text-primary tracking-[0.16em]">
+									<span className="font-mono text-[11px] text-primary tracking-[0.16em]">
 										{String(index + 1).padStart(2, '0')}
 									</span>
 									<span className="flex size-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/5 text-primary transition-colors group-hover:border-primary/35 group-hover:bg-primary/10">

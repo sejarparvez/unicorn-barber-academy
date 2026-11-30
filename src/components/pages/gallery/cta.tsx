@@ -111,7 +111,7 @@ export default function GalleryCta() {
 
 					{/* Visit details */}
 					<div className="relative rounded-xl border border-border/70 bg-background/60 p-5">
-						<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+						<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 							Visit the academy
 						</p>
 

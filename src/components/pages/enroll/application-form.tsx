@@ -106,14 +106,14 @@ function BatchSummary({ target }: { target: EnrollmentTarget }) {
 			<CardContent className="flex flex-col gap-4">
 				<div className="flex items-start justify-between gap-4">
 					<div>
-						<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+						<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 							{program.title}
 						</p>
 						<p className="mt-1.5 font-semibold text-xl text-foreground tracking-tight">
 							{batch.name} batch
 						</p>
 					</div>
-					<span className="rounded-full border border-primary/30 px-3 py-1 font-semibold text-[10px] text-primary uppercase tracking-[0.14em]">
+					<span className="rounded-full border border-primary/30 px-3 py-1 font-semibold text-[11px] text-primary uppercase tracking-[0.14em]">
 						{batch.seatsRemaining} seats left
 					</span>
 				</div>
@@ -305,6 +305,7 @@ function AdmissionForm({ target }: { target: EnrollmentTarget }) {
 							<Input
 								id="dateOfBirth"
 								type="date"
+								className="h-11 md:h-9"
 								max={new Date().toISOString().slice(0, 10)}
 								aria-invalid={!!errors.dateOfBirth}
 								{...register('dateOfBirth')}
@@ -520,21 +521,26 @@ function AdmissionForm({ target }: { target: EnrollmentTarget }) {
 						<FieldError errors={[errors.education]} />
 					</Field>
 
-					<Field orientation="horizontal">
-						<input
-							id="hasBarberingExperience"
-							type="checkbox"
-							className="size-4 shrink-0 rounded border-input accent-primary"
-							{...register('hasBarberingExperience')}
-						/>
-						<div className="flex flex-col gap-1">
-							<FieldLabel htmlFor="hasBarberingExperience">
-								I have previous barbering experience
-							</FieldLabel>
-							<FieldDescription>
-								Leave unchecked if you are completely new to barbering.
-							</FieldDescription>
-						</div>
+					<Field orientation="horizontal" className="min-h-11 items-start py-2">
+						<label
+							htmlFor="hasBarberingExperience"
+							className="flex flex-1 items-start gap-3"
+						>
+							<input
+								id="hasBarberingExperience"
+								type="checkbox"
+								className="mt-0.5 size-5 shrink-0 rounded border-input accent-primary"
+								{...register('hasBarberingExperience')}
+							/>
+							<span className="flex flex-col gap-1">
+								<span className="text-sm leading-snug font-medium">
+									I have previous barbering experience
+								</span>
+								<span className="text-left text-sm leading-normal font-normal text-muted-foreground">
+									Leave unchecked if you are completely new to barbering.
+								</span>
+							</span>
+						</label>
 					</Field>
 
 					{hasBarberingExperience ? (
@@ -554,18 +560,21 @@ function AdmissionForm({ target }: { target: EnrollmentTarget }) {
 						</Field>
 					) : null}
 
-					<Field orientation="horizontal">
-						<input
-							id="hasPreviousTraining"
-							type="checkbox"
-							className="size-4 shrink-0 rounded border-input accent-primary"
-							{...register('hasPreviousTraining')}
-						/>
-						<div className="flex flex-col gap-1">
-							<FieldLabel htmlFor="hasPreviousTraining">
+					<Field orientation="horizontal" className="min-h-11 items-start py-2">
+						<label
+							htmlFor="hasPreviousTraining"
+							className="flex flex-1 items-start gap-3"
+						>
+							<input
+								id="hasPreviousTraining"
+								type="checkbox"
+								className="mt-0.5 size-5 shrink-0 rounded border-input accent-primary"
+								{...register('hasPreviousTraining')}
+							/>
+							<span className="text-sm leading-snug font-medium">
 								I have trained at another institution before
-							</FieldLabel>
-						</div>
+							</span>
+						</label>
 					</Field>
 
 					{hasPreviousTraining ? (

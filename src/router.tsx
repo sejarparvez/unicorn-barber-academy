@@ -1,5 +1,7 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
+import ErrorPage from './components/layout/error';
 import NotFoundPage from './components/layout/not-found';
+import PendingPage from './components/layout/pending';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
@@ -9,6 +11,10 @@ export function getRouter() {
 		defaultPreload: 'intent',
 		defaultPreloadStaleTime: 0,
 		defaultNotFoundComponent: NotFoundPage,
+		defaultErrorComponent: ErrorPage,
+		defaultPendingComponent: PendingPage,
+		defaultPendingMs: 300,
+		defaultPendingMinMs: 200,
 	});
 
 	return router;

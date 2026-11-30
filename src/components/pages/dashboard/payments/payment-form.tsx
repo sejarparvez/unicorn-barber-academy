@@ -221,6 +221,7 @@ export function PaymentForm({
 								<Input
 									id="paidAt"
 									type="date"
+									className="h-11 md:h-9"
 									aria-invalid={!!errors.paidAt}
 									{...register('paidAt')}
 								/>

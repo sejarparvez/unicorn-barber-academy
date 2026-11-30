@@ -1,12 +1,18 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createServerFn } from '@tanstack/react-start';
 import { ensureAdmin, ensureSession } from '@/lib/auth.functions';
+import { rateLimit } from './rate-limit';
+
+/** Signatures are only useful for a short window; clients check this too. */
+const SIGNATURE_TTL_SECONDS = 300;
 
 export type AvatarUploadSignature = {
 	cloudName: string;
 	apiKey: string;
 	timestamp: number;
+	expiresAt: number;
 	publicId: string;
+	allowedFormats: string;
 	signature: string;
 	uploadUrl: string;
 };
@@ -39,12 +45,15 @@ export const getAvatarUploadSignature = createServerFn({
 	method: 'POST',
 }).handler(async (): Promise<AvatarUploadSignature> => {
 	const session = await ensureSession();
+	rateLimit('avatar-signature', 20, 60_000);
 	const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
 
 	const timestamp = Math.floor(Date.now() / 1000);
 	const publicId = `avatars/${session.user.id}`;
+	const allowedFormats = 'jpg,png,webp';
 
 	const signature = signUpload(apiSecret, {
+		allowed_formats: allowedFormats,
 		invalidate: 'true',
 		overwrite: 'true',
 		public_id: publicId,
@@ -55,7 +64,9 @@ export const getAvatarUploadSignature = createServerFn({
 		cloudName,
 		apiKey,
 		timestamp,
+		expiresAt: timestamp + SIGNATURE_TTL_SECONDS,
 		publicId,
+		allowedFormats,
 		signature,
 		uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
 	};
@@ -70,12 +81,15 @@ export const getPostImageUploadSignature = createServerFn({
 	method: 'POST',
 }).handler(async (): Promise<AvatarUploadSignature> => {
 	await ensureAdmin();
+	rateLimit('post-image-signature', 20, 60_000);
 	const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
 
 	const timestamp = Math.floor(Date.now() / 1000);
 	const publicId = `blog/${randomUUID()}`;
+	const allowedFormats = 'jpg,jpeg,png,webp,avif';
 
 	const signature = signUpload(apiSecret, {
+		allowed_formats: allowedFormats,
 		public_id: publicId,
 		timestamp: String(timestamp),
 	});
@@ -84,7 +98,9 @@ export const getPostImageUploadSignature = createServerFn({
 		cloudName,
 		apiKey,
 		timestamp,
+		expiresAt: timestamp + SIGNATURE_TTL_SECONDS,
 		publicId,
+		allowedFormats,
 		signature,
 		uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
 	};

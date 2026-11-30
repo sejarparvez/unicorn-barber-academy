@@ -1,5 +1,8 @@
-import { IconArrowLeft, IconArrowRight, IconQuote } from '@tabler/icons-react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import {
+	IconArrowLeft,
+	IconArrowRight,
+	IconScissors,
+} from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -8,63 +11,50 @@ import {
 	CarouselItem,
 	useCarousel,
 } from '@/components/ui/carousel';
-import { Separator } from '@/components/ui/separator';
 import { SectionHeading } from './section-heading';
 
-type Testimonial = {
-	name: string;
-	program: string;
-	quote: string;
+type TrainingPoint = {
+	title: string;
+	description: string;
 };
 
-// TODO: replace with real, permissioned student testimonials before launch.
-const TESTIMONIALS: Testimonial[] = [
+/**
+ * Factual descriptions of how training runs. Real, permissioned student quotes
+ * will replace this section when they are available — until then, no invented
+ * names or first-person stories are published.
+ */
+const TRAINING_POINTS: TrainingPoint[] = [
 	{
-		name: 'Rafiul Islam',
-		program: 'Barber Foundation Training Program',
-		quote:
-			'I arrived never having held clippers properly. By the end I was cutting live clients — and had two job offers before graduation.',
+		title: 'Practice on live clients',
+		description:
+			'Foundation cohorts include supervised work on real clients, not just mannequins.',
 	},
 	{
-		name: 'Nusrat Jahan',
-		program: 'Advanced Makeup Training',
-		quote:
-			'The instructors still work in the industry, so every class felt like the real thing. Not a slideshow, not a textbook.',
+		title: 'Instructors who still work the floor',
+		description:
+			'Demonstrations come from working barbers and stylists, and are repeated until students can do them unaided.',
 	},
 	{
-		name: 'Sabbir Ahmed',
-		program: 'Barber Foundation Training Program',
-		quote:
-			'The kit alone saved me a fortune, and the placement support put me in a chair within a month of finishing.',
+		title: 'A kit you keep using',
+		description:
+			'Students train with the same tools they are expected to use in a salon after graduating.',
 	},
 	{
-		name: 'Sadia Rahman',
-		program: 'Advanced Hair Colour Training',
-		quote:
-			'I could already cut, but colour theory was a mystery. Now I can talk a client through a full colour service with confidence.',
+		title: 'Day and evening cohorts',
+		description:
+			'The same curriculum runs at different times so training can fit around existing work.',
 	},
 	{
-		name: 'Imran Hossain',
-		program: 'Barber Foundation Training Program',
-		quote:
-			'The evening cohort meant I kept my job while I trained — same instructors, same chair time, just after hours.',
+		title: 'Correction in the moment',
+		description:
+			'Small classes let instructors catch a mistake during the service, not weeks later.',
 	},
 	{
-		name: 'Farhana Akter',
-		program: 'Advanced Facial Training',
-		quote:
-			'Small classes make the difference. You get corrected in the moment, not three weeks later when the mistake is already a habit.',
+		title: 'Colour and styling taught together',
+		description:
+			'Cuts, colour and styling are taught as one service, the way clients actually book them.',
 	},
 ];
-
-function initials(name: string) {
-	return name
-		.split(' ')
-		.map((part) => part[0])
-		.join('')
-		.slice(0, 2)
-		.toUpperCase();
-}
 
 function CarouselControls() {
 	const { scrollPrev, scrollNext, canScrollPrev, canScrollNext } =
@@ -77,7 +67,7 @@ function CarouselControls() {
 				size="icon"
 				onClick={scrollPrev}
 				disabled={!canScrollPrev}
-				aria-label="Previous testimonial"
+				aria-label="Previous training highlight"
 				className="rounded-full border-primary/30 text-primary hover:bg-primary/10 hover:text-primary disabled:opacity-30"
 			>
 				<IconArrowLeft className="size-4" stroke={1.75} />
@@ -87,7 +77,7 @@ function CarouselControls() {
 				size="icon"
 				onClick={scrollNext}
 				disabled={!canScrollNext}
-				aria-label="Next testimonial"
+				aria-label="Next training highlight"
 				className="rounded-full border-primary/30 text-primary hover:bg-primary/10 hover:text-primary disabled:opacity-30"
 			>
 				<IconArrowRight className="size-4" stroke={1.75} />
@@ -100,7 +90,7 @@ export default function Testimonials() {
 	return (
 		<section
 			aria-labelledby="testimonials-heading"
-			className="relative overflow-hidden bg-background px-4 py-24 lg:px-10"
+			className="relative overflow-hidden bg-background px-4 py-14 sm:py-20 lg:py-24 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -111,61 +101,43 @@ export default function Testimonials() {
 				<SectionHeading
 					id="testimonials-heading"
 					align="center"
-					eyebrow="Student stories"
+					eyebrow="How we train"
 					title={
 						<>
-							From the chair to the{' '}
-							<span className="text-primary">shop floor</span>.
+							What you&apos;ll actually do in{' '}
+							<span className="text-primary">class</span>.
 						</>
 					}
-					description="Real students, real tools, real clients. Here is what training at Unicorn actually feels like."
+					description="A practical look at the way each cohort runs, from the first cut to supervised client work."
 				/>
 
 				<div className="mt-14">
 					<Carousel
-						opts={{ align: 'start', loop: true }}
-						aria-label="Student testimonials"
+						opts={{ align: 'start', loop: false }}
+						aria-label="Training highlights"
 					>
 						<CarouselContent>
-							{TESTIMONIALS.map((testimonial) => (
+							{TRAINING_POINTS.map((point) => (
 								<CarouselItem
-									key={testimonial.name}
+									key={point.title}
 									className="basis-full md:basis-1/2 xl:basis-1/3"
 								>
 									<Card className="h-full ring-inset transition-colors hover:ring-primary/30">
-										<CardContent className="flex flex-1 flex-col">
-											<figure className="flex h-full flex-col gap-5">
-												<IconQuote
-													className="size-8 text-primary/40"
-													stroke={1.5}
-													aria-hidden="true"
-												/>
-
-												<blockquote className="flex-1 text-pretty text-foreground/80 text-sm leading-relaxed">
-													&ldquo;{testimonial.quote}&rdquo;
-												</blockquote>
-
-												<Separator />
-
-												<figcaption className="flex items-center gap-3">
-													<Avatar
-														size="lg"
-														className="border border-primary/30"
-													>
-														<AvatarFallback className="bg-primary/10 font-semibold text-primary text-xs">
-															{initials(testimonial.name)}
-														</AvatarFallback>
-													</Avatar>
-													<span className="min-w-0">
-														<span className="block truncate font-semibold text-foreground text-sm">
-															{testimonial.name}
-														</span>
-														<span className="mt-0.5 block truncate text-muted-foreground text-xs">
-															{testimonial.program}
-														</span>
-													</span>
-												</figcaption>
-											</figure>
+										<CardContent className="flex h-full flex-col gap-5">
+											<IconScissors
+												className="size-8 text-primary/40"
+												stroke={1.5}
+												aria-hidden="true"
+											/>
+											<h3 className="font-semibold text-lg text-foreground tracking-tight">
+												{point.title}
+											</h3>
+											<p className="flex-1 text-pretty text-foreground/80 text-sm leading-relaxed">
+												{point.description}
+											</p>
+											<span className="font-semibold text-[11px] text-primary uppercase tracking-[0.16em]">
+												Inside the academy
+											</span>
 										</CardContent>
 									</Card>
 								</CarouselItem>

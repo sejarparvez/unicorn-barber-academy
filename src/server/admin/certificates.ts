@@ -2,6 +2,9 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { ensureAdmin } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
+import { formatTaka } from '@/lib/utils';
+import { toDomainError } from '../errors';
+import { withUniqueRetry } from '../unique-retry';
 
 export type AdminCertificate = {
 	id: string;
@@ -110,7 +113,7 @@ async function generateCertificateNo() {
 	const prefix = `UBTA-CERT-${year}-`;
 	const last = await db.certificate.findFirst({
 		where: { certificateNo: { startsWith: prefix } },
-		orderBy: { certificateNo: 'desc' },
+		orderBy: { createdAt: 'desc' },
 		select: { certificateNo: true },
 	});
 
@@ -121,7 +124,10 @@ async function generateCertificateNo() {
 	return `${prefix}${String(next).padStart(4, '0')}`;
 }
 
-const issueSchema = z.object({ enrollmentId: z.string().trim().min(1) });
+const issueSchema = z.object({
+	enrollmentId: z.string().trim().min(1),
+	overrideOutstanding: z.boolean().optional().default(false),
+});
 
 export const issueCertificate = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => issueSchema.parse(input))
@@ -134,6 +140,13 @@ export const issueCertificate = createServerFn({ method: 'POST' })
 				id: true,
 				status: true,
 				certificate: { select: { id: true } },
+				batch: {
+					select: {
+						hidden: true,
+						program: { select: { hidden: true, price: true } },
+					},
+				},
+				payments: { select: { amount: true } },
 			},
 		});
 
@@ -151,18 +164,35 @@ export const issueCertificate = createServerFn({ method: 'POST' })
 			throw new Error('This student already has a certificate.');
 		}
 
-		const certificateNo = await generateCertificateNo();
+		if (enrollment.batch.hidden || enrollment.batch.program.hidden) {
+			throw new Error('This program or batch is archived.');
+		}
 
-		const certificate = await db.certificate.create({
-			data: {
-				enrollmentId: enrollment.id,
-				certificateNo,
-				issuedById: session.user.id,
-			},
-			select: { id: true, certificateNo: true },
-		});
+		const paid = enrollment.payments.reduce(
+			(sum, payment) => sum + payment.amount,
+			0,
+		);
+		const balance = Math.max(enrollment.batch.program.price - paid, 0);
+		if (balance > 0 && !data.overrideOutstanding) {
+			throw new Error(
+				`This student still owes ${formatTaka(balance)}. Settle the balance or use the override.`,
+			);
+		}
 
-		return certificate;
+		try {
+			return await withUniqueRetry(generateCertificateNo, (certificateNo) =>
+				db.certificate.create({
+					data: {
+						enrollmentId: enrollment.id,
+						certificateNo,
+						issuedById: session.user.id,
+					},
+					select: { id: true, certificateNo: true },
+				}),
+			);
+		} catch (error) {
+			throw toDomainError(error, 'Could not issue the certificate.');
+		}
 	});
 
 const idSchema = z.object({ id: z.string().trim().min(1) });

@@ -25,8 +25,8 @@ export const batchSchema = z
 			.trim()
 			.min(2, 'Please enter a batch name.')
 			.max(60, 'Batch name must be 60 characters or fewer.'),
-		startDate: z.string().trim().min(1, 'Choose a start date.'),
-		endDate: z.string().trim(),
+		startDate: z.iso.date('Choose a valid start date.'),
+		endDate: z.union([z.iso.date('Choose a valid end date.'), z.literal('')]),
 		schedule: z
 			.string()
 			.trim()

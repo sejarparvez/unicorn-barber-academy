@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 type ProgramNumberSize = 'sm' | 'md' | 'lg' | 'xl';
 
 const SIZE_CLASSES: Record<ProgramNumberSize, string> = {
-	sm: 'size-8 rounded-lg text-[10px]',
+	sm: 'size-8 rounded-lg text-[11px]',
 	md: 'size-11 rounded-xl text-xs',
 	lg: 'size-12 rounded-xl text-sm',
 	xl: 'size-14 rounded-2xl text-base',

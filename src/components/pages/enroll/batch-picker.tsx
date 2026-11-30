@@ -34,14 +34,14 @@ export function BatchPicker({ options }: { options: EnrollmentOption[] }) {
 		<div className="flex flex-col gap-8">
 			{options.map((option) => (
 				<div key={option.programSlug} className="flex flex-col gap-3">
-					<div className="flex items-center justify-between gap-4">
+					<div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
 						<h2 className="font-semibold text-lg tracking-tight">
 							{option.programTitle}
 						</h2>
 						<Link
 							to="/programs/$slug"
 							params={{ slug: option.programSlug }}
-							className="text-primary text-sm hover:underline"
+							className="inline-flex min-h-11 items-center text-primary text-sm hover:underline sm:min-h-0"
 						>
 							View program
 						</Link>
@@ -55,7 +55,7 @@ export function BatchPicker({ options }: { options: EnrollmentOption[] }) {
 										<div className="flex items-start justify-between gap-3">
 											<Badge
 												variant="outline"
-												className="w-fit border-primary/30 text-[9px] text-primary uppercase tracking-[0.16em]"
+												className="w-fit border-primary/30 text-[10px] sm:text-[11px] text-primary uppercase tracking-[0.16em]"
 											>
 												{batch.name}
 											</Badge>
@@ -107,7 +107,7 @@ export function BatchPicker({ options }: { options: EnrollmentOption[] }) {
 											) : (
 												<Button
 													nativeButton={false}
-													className="h-10 w-full gap-2 font-semibold text-[12px] tracking-[0.14em]"
+													className="h-11 w-full gap-2 font-semibold text-xs tracking-[0.14em] md:h-10"
 													render={
 														<Link to="/enroll" search={{ batch: batch.id }} />
 													}

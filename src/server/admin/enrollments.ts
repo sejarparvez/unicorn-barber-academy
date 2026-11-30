@@ -3,7 +3,12 @@ import { z } from 'zod';
 import type { EnrollmentStatus } from '@/components/pages/enroll/types';
 import { ensureAdmin } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
+import { SITE } from '@/lib/site';
+import { escapeHtml, sendMail } from '@/server/mail';
 import type { Prisma } from '../../../prisma/generated/prisma/client';
+import { assertValidTransition } from '../enrollment-transitions';
+import { toDomainError } from '../errors';
+import { withTransactionRetry } from '../unique-retry';
 
 export const ENROLLMENT_STATUSES = [
 	'applied',
@@ -122,6 +127,15 @@ export const getAdminApplications = createServerFn({ method: 'GET' }).handler(
 	},
 );
 
+type StatusChangeResult = {
+	id: string;
+	status: EnrollmentStatus;
+	admissionNo: string | null;
+	studentEmail: string;
+	studentName: string;
+	changed: boolean;
+};
+
 const idSchema = z.object({ id: z.string().trim().min(1) });
 
 export const getAdminApplication = createServerFn({ method: 'GET' })
@@ -138,12 +152,12 @@ export const getAdminApplication = createServerFn({ method: 'GET' })
 	});
 
 /** Admission numbers look like `UBTA-2026-0001`, unique per year. */
-async function generateAdmissionNo() {
+async function generateAdmissionNo(tx: Prisma.TransactionClient) {
 	const year = new Date().getFullYear();
 	const prefix = `UBTA-${year}-`;
-	const last = await db.enrollment.findFirst({
+	const last = await tx.enrollment.findFirst({
 		where: { admissionNo: { startsWith: prefix } },
-		orderBy: { admissionNo: 'desc' },
+		orderBy: { createdAt: 'desc' },
 		select: { admissionNo: true },
 	});
 
@@ -171,54 +185,124 @@ export const setEnrollmentStatus = createServerFn({ method: 'POST' })
 		}> => {
 			const session = await ensureAdmin();
 
-			const enrollment = await db.enrollment.findUnique({
-				where: { id: data.id },
-				select: { id: true, batchId: true, admissionNo: true },
-			});
+			let result: StatusChangeResult;
+			try {
+				result = await withTransactionRetry(() =>
+					db.$transaction(
+						async (tx) => {
+							const enrollment = await tx.enrollment.findUnique({
+								where: { id: data.id },
+								select: {
+									id: true,
+									batchId: true,
+									admissionNo: true,
+									status: true,
+									user: { select: { name: true, email: true } },
+								},
+							});
 
-			if (!enrollment) {
-				throw new Error('Application not found.');
+							if (!enrollment) {
+								throw new Error('Application not found.');
+							}
+
+							assertValidTransition(enrollment.status, data.status);
+
+							if (data.status === 'active') {
+								const [batch, activeCount] = await Promise.all([
+									tx.batch.findUnique({
+										where: { id: enrollment.batchId },
+										select: { capacity: true, status: true },
+									}),
+									tx.enrollment.count({
+										where: {
+											batchId: enrollment.batchId,
+											status: 'active',
+											id: { not: enrollment.id },
+										},
+									}),
+								]);
+
+								if (
+									!batch ||
+									(batch.status !== 'upcoming' && batch.status !== 'running')
+								) {
+									throw new Error('This batch is not accepting students.');
+								}
+
+								if (activeCount >= batch.capacity) {
+									throw new Error('This batch is already full.');
+								}
+							}
+
+							// Assign an admission number the first time an application is approved.
+							const assignAdmission =
+								data.status === 'active' && !enrollment.admissionNo;
+							const admissionNo = assignAdmission
+								? await generateAdmissionNo(tx)
+								: enrollment.admissionNo;
+
+							await tx.enrollment.update({
+								where: { id: data.id },
+								data: {
+									status: data.status,
+									decidedAt: new Date(),
+									decidedById: session.user.id,
+									admissionNo,
+									...(assignAdmission ? { admittedAt: new Date() } : {}),
+								},
+							});
+
+							return {
+								id: data.id,
+								status: data.status,
+								admissionNo,
+								studentEmail: enrollment.user.email,
+								studentName: enrollment.user.name,
+								changed: enrollment.status !== data.status,
+							};
+						},
+						{ isolationLevel: 'Serializable' },
+					),
+				);
+			} catch (error) {
+				throw toDomainError(error, 'Could not update the application.');
 			}
 
-			if (data.status === 'active') {
-				const [batch, activeCount] = await Promise.all([
-					db.batch.findUnique({
-						where: { id: enrollment.batchId },
-						select: { capacity: true },
-					}),
-					db.enrollment.count({
-						where: {
-							batchId: enrollment.batchId,
-							status: 'active',
-							id: { not: enrollment.id },
-						},
-					}),
-				]);
+			const decisionLabels = {
+				active: 'accepted',
+				rejected: 'not accepted',
+				waitlisted: 'waitlisted',
+			} as const;
 
-				if (batch && activeCount >= batch.capacity) {
-					throw new Error('This batch is already full.');
+			if (
+				result.changed &&
+				data.status in decisionLabels &&
+				result.studentEmail
+			) {
+				const decision =
+					decisionLabels[data.status as keyof typeof decisionLabels];
+				const sent = await sendMail({
+					to: result.studentEmail,
+					subject: `Your application has been ${decision} | Unicorn Barber Training Academy`,
+					html: [
+						`<p>Hello ${escapeHtml(result.studentName)},</p>`,
+						`<p>Your application for admission has been <strong>${decision}</strong>.</p>`,
+						`<p><a href="${SITE.url}/dashboard/my-programs">View your programs and next steps</a></p>`,
+						'<p>Unicorn Barber Training Academy, Banasree, Dhaka</p>',
+					].join(''),
+				});
+				if (!sent) {
+					console.error(
+						`[enrollments] Could not notify ${result.studentEmail} about ${data.status}.`,
+					);
 				}
 			}
 
-			// Assign an admission number the first time an application is approved.
-			const assignAdmission =
-				data.status === 'active' && !enrollment.admissionNo;
-			const admissionNo = assignAdmission
-				? await generateAdmissionNo()
-				: enrollment.admissionNo;
-
-			await db.enrollment.update({
-				where: { id: data.id },
-				data: {
-					status: data.status,
-					decidedAt: new Date(),
-					decidedById: session.user.id,
-					admissionNo,
-					...(assignAdmission ? { admittedAt: new Date() } : {}),
-				},
-			});
-
-			return { id: data.id, status: data.status, admissionNo };
+			return {
+				id: result.id,
+				status: result.status,
+				admissionNo: result.admissionNo,
+			};
 		},
 	);
 

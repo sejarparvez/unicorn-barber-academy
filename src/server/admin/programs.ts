@@ -6,6 +6,7 @@ import {
 } from '@/components/pages/dashboard/programs/schemas';
 import { ensureAdmin } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
+import { assertProgramDeletable } from '../guards';
 
 const MODULE_ORDER = { position: 'asc' } as const;
 
@@ -182,6 +183,11 @@ export const deleteProgram = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => idSchema.parse(input))
 	.handler(async ({ data }): Promise<{ id: string }> => {
 		await ensureAdmin();
+
+		const batchCount = await db.batch.count({
+			where: { programId: data.id },
+		});
+		assertProgramDeletable(batchCount);
 
 		const program = await db.program.delete({
 			where: { id: data.id },

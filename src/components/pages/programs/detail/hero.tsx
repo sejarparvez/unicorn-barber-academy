@@ -79,11 +79,11 @@ export default function ProgramDetailHero({ program }: { program: Program }) {
 							<div className="flex flex-col gap-1.5">
 								<Badge
 									variant="outline"
-									className="w-fit border-primary/30 text-[9px] text-primary uppercase tracking-[0.16em]"
+									className="w-fit border-primary/30 text-[10px] sm:text-[11px] text-primary uppercase tracking-[0.16em]"
 								>
 									{program.category}
 								</Badge>
-								<span className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+								<span className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
 									{program.level} · {program.duration}
 								</span>
 							</div>
@@ -110,7 +110,7 @@ export default function ProgramDetailHero({ program }: { program: Program }) {
 								<li key={highlight}>
 									<Badge
 										variant="outline"
-										className="text-[9px] text-muted-foreground uppercase tracking-[0.14em]"
+										className="text-[10px] sm:text-[11px] text-muted-foreground uppercase tracking-[0.14em]"
 									>
 										{highlight}
 									</Badge>
@@ -155,7 +155,7 @@ export default function ProgramDetailHero({ program }: { program: Program }) {
 						</div>
 
 						<div className="relative">
-							<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+							<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 								At a glance
 							</p>
 
@@ -210,7 +210,7 @@ export default function ProgramDetailHero({ program }: { program: Program }) {
 								</Button>
 							</div>
 
-							<p className="mt-4 text-center font-medium text-[9px] text-muted-foreground uppercase tracking-[0.16em]">
+							<p className="mt-4 text-center font-medium text-[10px] sm:text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
 								Day &amp; evening cohorts · Payment plans available
 							</p>
 						</div>

@@ -6,7 +6,6 @@ import {
 	IconClipboardList,
 	IconLayoutDashboard,
 	IconMail,
-	IconPhoto,
 	IconReceipt,
 	IconSchool,
 	IconUserCircle,
@@ -116,13 +115,6 @@ const data = {
 					label: 'Blog',
 					to: '/dashboard/blog',
 					icon: IconArticle,
-					visibleFor: 'admin',
-				},
-
-				{
-					label: 'Gallery',
-					to: '/dashboard/gallery',
-					icon: IconPhoto,
 					visibleFor: 'admin',
 				},
 			],

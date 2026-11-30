@@ -8,6 +8,7 @@ import type { BatchStatus } from '@/components/pages/programs/types';
 import { ensureAdmin } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
 import type { Prisma } from '../../../prisma/generated/prisma/client';
+import { assertBatchDeletable } from '../guards';
 
 const BATCH_INCLUDE = {
 	_count: { select: { enrollments: { where: { status: 'active' } } } },
@@ -166,6 +167,11 @@ export const deleteBatch = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => idSchema.parse(input))
 	.handler(async ({ data }): Promise<{ id: string }> => {
 		await ensureAdmin();
+
+		const enrolmentCount = await db.enrollment.count({
+			where: { batchId: data.id },
+		});
+		assertBatchDeletable(enrolmentCount);
 
 		return db.batch.delete({ where: { id: data.id }, select: { id: true } });
 	});

@@ -59,7 +59,7 @@ export default function ContactDetails() {
 			<Card className="border border-border/70 bg-card shadow-sm ring-0">
 				<CardContent className="gap-4">
 					<div>
-						<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+						<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 							Direct lines
 						</p>
 						<h3 className="mt-2 font-bold text-xl text-foreground tracking-tight">
@@ -84,7 +84,7 @@ export default function ContactDetails() {
 										/>
 									</span>
 									<span className="min-w-0 flex-1">
-										<span className="block font-semibold text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+										<span className="block font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
 											{line.label}
 										</span>
 										<span className="mt-0.5 block truncate font-medium text-foreground text-sm transition-colors group-hover:text-primary">
@@ -106,7 +106,7 @@ export default function ContactDetails() {
 			<Card className="border border-border/70 bg-card shadow-sm ring-0">
 				<CardContent className="gap-4">
 					<div>
-						<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+						<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 							Find us
 						</p>
 						<h3 className="mt-2 font-bold text-xl text-foreground tracking-tight">
@@ -157,7 +157,7 @@ export default function ContactDetails() {
 			<Card className="border border-primary/25 bg-card shadow-sm ring-0">
 				<CardContent className="gap-4">
 					<div>
-						<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+						<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 							What happens next
 						</p>
 						<h3 className="mt-2 font-bold text-xl text-foreground tracking-tight">

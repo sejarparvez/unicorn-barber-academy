@@ -15,7 +15,7 @@ export default function ProgramsList({ programs }: { programs: Program[] }) {
 	return (
 		<section
 			aria-labelledby="programs-list-heading"
-			className="section-light relative overflow-hidden border-y border-border/60 bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="section-light relative overflow-hidden border-y border-border/60 bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -38,7 +38,7 @@ export default function ProgramsList({ programs }: { programs: Program[] }) {
 
 					<Badge
 						variant="outline"
-						className="shrink-0 self-start border-primary/30 text-[9px] text-primary tracking-[0.18em] sm:self-auto"
+						className="shrink-0 self-start border-primary/30 text-[10px] sm:text-[11px] text-primary tracking-[0.18em] sm:self-auto"
 					>
 						{programs.length} CAREER PROGRAMS
 					</Badge>
@@ -80,7 +80,7 @@ function ProgramCard({ program }: { program: Program }) {
 
 						<Badge
 							variant="outline"
-							className="border-primary/25 text-[9px] text-primary uppercase tracking-[0.14em]"
+							className="border-primary/25 text-[10px] sm:text-[11px] text-primary uppercase tracking-[0.14em]"
 						>
 							{program.category}
 						</Badge>
@@ -119,7 +119,7 @@ function ProgramCard({ program }: { program: Program }) {
 							<li key={highlight}>
 								<Badge
 									variant="outline"
-									className="text-[9px] text-muted-foreground uppercase tracking-[0.14em]"
+									className="text-[10px] sm:text-[11px] text-muted-foreground uppercase tracking-[0.14em]"
 								>
 									{highlight}
 								</Badge>
@@ -129,7 +129,7 @@ function ProgramCard({ program }: { program: Program }) {
 				</CardContent>
 
 				<CardFooter className="mt-auto justify-between border-border/60 border-t pt-4 pb-6">
-					<span className="inline-flex items-center gap-1.5 font-semibold text-[10px] text-primary uppercase tracking-[0.16em]">
+					<span className="inline-flex items-center gap-1.5 font-semibold text-[11px] text-primary uppercase tracking-[0.16em]">
 						View program
 					</span>
 					<IconArrowUpRight
@@ -158,10 +158,10 @@ function ProgramMeta({
 				stroke={1.6}
 				aria-hidden="true"
 			/>
-			<dt className="font-semibold text-[8px] text-muted-foreground uppercase tracking-[0.16em]">
+			<dt className="font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.16em] sm:text-[11px]">
 				{label}
 			</dt>
-			<dd className="font-medium text-[11px] text-foreground leading-tight">
+			<dd className="font-medium text-xs text-foreground leading-tight sm:text-sm">
 				{value}
 			</dd>
 		</div>

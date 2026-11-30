@@ -24,16 +24,37 @@ import {
 	deleteProgram,
 	setProgramHidden,
 } from '@/server/admin/programs';
+import {
+	SortableHeader,
+	type SortColumn,
+	TablePagination,
+	TableToolbar,
+	useTableControls,
+} from '../table-controls';
 
 function formatPrice(amount: number) {
 	return `৳${amount.toLocaleString('en-US')}`;
 }
+
+const COLUMNS: SortColumn<AdminProgramSummary>[] = [
+	{ key: 'title', label: 'Program', value: (row) => row.title },
+	{ key: 'category', label: 'Category', value: (row) => row.category },
+	{ key: 'price', label: 'Price', value: (row) => row.price },
+	{ key: 'modules', label: 'Modules', value: (row) => row.moduleCount },
+	{ key: 'status', label: 'Status', value: (row) => (row.hidden ? 1 : 0) },
+];
 
 export function ProgramsTable({
 	programs,
 }: {
 	programs: AdminProgramSummary[];
 }) {
+	const controls = useTableControls(programs, {
+		searchText: (program) => [program.title, program.category, program.slug],
+		columns: COLUMNS,
+		initialSort: { key: 'title', direction: 'asc' },
+	});
+
 	if (programs.length === 0) {
 		return (
 			<div className="rounded-xl border border-dashed border-border/70 bg-muted/20 px-6 py-16 text-center">
@@ -46,26 +67,42 @@ export function ProgramsTable({
 	}
 
 	return (
-		<div className="overflow-x-auto rounded-xl border border-border/70">
-			<table className="w-full min-w-[860px] text-left text-sm">
-				<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
-					<tr>
-						<th className="px-4 py-3">#</th>
-						<th className="px-4 py-3">Program</th>
-						<th className="px-4 py-3">Category</th>
-						<th className="px-4 py-3">Price</th>
-						<th className="px-4 py-3">Modules</th>
-						<th className="px-4 py-3">Status</th>
-						<th className="px-4 py-3 text-right">Actions</th>
-					</tr>
-				</thead>
-				<tbody className="divide-y divide-border/60">
-					{programs.map((program) => (
-						<ProgramRow key={program.id} program={program} />
-					))}
-				</tbody>
-			</table>
-		</div>
+		<>
+			<TableToolbar
+				query={controls.query}
+				onQueryChange={controls.updateQuery}
+				count={controls.total}
+				placeholder="Search programs"
+			/>
+			<div className="overflow-x-auto rounded-xl border border-border/70">
+				<table className="admin-table w-full min-w-[860px] text-left text-sm">
+					<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
+						<tr>
+							<th className="px-4 py-3">#</th>
+							{COLUMNS.map((column) => (
+								<SortableHeader
+									key={column.key}
+									column={column}
+									sort={controls.sort}
+									onSort={controls.toggleSort}
+								/>
+							))}
+							<th className="px-4 py-3 text-right">Actions</th>
+						</tr>
+					</thead>
+					<tbody className="divide-y divide-border/60">
+						{controls.visible.map((program) => (
+							<ProgramRow key={program.id} program={program} />
+						))}
+					</tbody>
+				</table>
+			</div>
+			<TablePagination
+				page={controls.page}
+				pageCount={controls.pageCount}
+				onPageChange={controls.setPage}
+			/>
+		</>
 	);
 }
 
@@ -115,10 +152,13 @@ function ProgramRow({ program }: { program: AdminProgramSummary }) {
 
 	return (
 		<tr className="transition-colors hover:bg-muted/30">
-			<td className="px-4 py-4 font-mono text-muted-foreground text-xs tabular-nums">
+			<td
+				className="px-4 py-4 font-mono text-muted-foreground text-xs tabular-nums"
+				data-label="#"
+			>
 				{String(program.position).padStart(2, '0')}
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Program">
 				<div className="flex flex-col gap-0.5">
 					<span className="font-medium text-foreground">{program.title}</span>
 					<span className="text-muted-foreground text-xs">
@@ -126,12 +166,19 @@ function ProgramRow({ program }: { program: AdminProgramSummary }) {
 					</span>
 				</div>
 			</td>
-			<td className="px-4 py-4 text-muted-foreground">{program.category}</td>
-			<td className="px-4 py-4 tabular-nums">{formatPrice(program.price)}</td>
-			<td className="px-4 py-4 text-muted-foreground tabular-nums">
+			<td className="px-4 py-4 text-muted-foreground" data-label="Category">
+				{program.category}
+			</td>
+			<td className="px-4 py-4 tabular-nums" data-label="Price">
+				{formatPrice(program.price)}
+			</td>
+			<td
+				className="px-4 py-4 text-muted-foreground tabular-nums"
+				data-label="Modules"
+			>
 				{program.moduleCount}
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Status">
 				<div className="flex flex-wrap gap-1.5">
 					{program.hidden ? (
 						<Badge variant="outline" className="text-muted-foreground">
@@ -149,7 +196,7 @@ function ProgramRow({ program }: { program: AdminProgramSummary }) {
 					) : null}
 				</div>
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Actions">
 				<div className="flex items-center justify-end gap-1">
 					<Button
 						variant="outline"

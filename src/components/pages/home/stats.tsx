@@ -54,11 +54,11 @@ export default function Stats() {
 							key={stat.label}
 							className="text-center transition-colors hover:ring-primary/30"
 						>
-							<CardContent className="flex flex-col items-center gap-2 py-3">
+							<CardContent className="flex flex-col items-center gap-2 px-3 py-4 sm:px-6 sm:py-6">
 								<p className="font-bold text-4xl text-primary tracking-tight sm:text-5xl">
 									{stat.value}
 								</p>
-								<p className="font-semibold text-[11px] text-foreground uppercase tracking-[0.18em]">
+								<p className="font-semibold text-[11px] text-foreground uppercase tracking-[0.12em] sm:text-[11px] sm:tracking-[0.18em]">
 									{stat.label}
 								</p>
 								<p className="mt-1 max-w-[16rem] text-muted-foreground text-xs leading-relaxed">

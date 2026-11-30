@@ -50,7 +50,7 @@ export default function Timeline() {
 	return (
 		<section
 			aria-labelledby="timeline-heading"
-			className="section-light relative overflow-hidden border-b border-border bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="section-light relative overflow-hidden border-b border-border bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -90,7 +90,7 @@ export default function Timeline() {
 									<span className="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-background font-semibold text-[11px] text-primary tabular-nums shadow-xs">
 										{chapter.number}
 									</span>
-									<span className="font-mono text-[10px] text-muted-foreground/60 uppercase tracking-[0.24em] lg:mt-4">
+									<span className="font-mono text-[11px] text-muted-foreground/60 uppercase tracking-[0.24em] lg:mt-4">
 										Chapter
 									</span>
 								</div>
@@ -127,7 +127,7 @@ export default function Timeline() {
 								key={stat.label}
 								className="flex flex-col items-center gap-1 px-4 py-7 text-center"
 							>
-								<dt className="order-2 font-semibold text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+								<dt className="order-2 font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
 									{stat.label}
 								</dt>
 								<dd className="order-1 font-bold text-3xl text-primary tracking-tight sm:text-4xl">
@@ -138,7 +138,7 @@ export default function Timeline() {
 					</dl>
 				</div>
 
-				<p className="mt-6 flex items-center justify-center gap-1.5 text-center font-medium text-[10px] text-muted-foreground uppercase tracking-[0.2em]">
+				<p className="mt-6 flex items-center justify-center gap-1.5 text-center font-medium text-[11px] text-muted-foreground uppercase tracking-[0.2em]">
 					<span className="text-primary">
 						<IconArrowUpRight className="size-3.5" stroke={1.75} />
 					</span>

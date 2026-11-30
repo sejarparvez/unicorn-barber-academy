@@ -41,7 +41,7 @@ export default function WhyUnicorn() {
 	return (
 		<section
 			aria-labelledby="why-heading"
-			className="section-light bg-background px-4 py-24 lg:px-10"
+			className="section-light bg-background px-4 py-14 sm:py-20 lg:py-24 lg:px-10"
 		>
 			<div className="mx-auto max-w-7xl">
 				<div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">

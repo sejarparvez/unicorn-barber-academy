@@ -23,6 +23,9 @@ export const SITE = {
 	description:
 		'Hands-on barbering, hair styling, colour and makeup training in Banasree, Dhaka. Working instructors, full kits, day and evening cohorts, job placement.',
 	tagline: 'Learn the craft. Earn the chair.',
+	/** Formatting locale (day/month/year) and the academy's local timezone. */
+	locale: 'en-GB',
+	timeZone: 'Asia/Dhaka',
 	logo: '/icon-512.png',
 	defaultOgImage: '/og-default.jpg',
 	themeColor: '#0d0d0f',

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ensureSession } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
 import type { Prisma } from '../../prisma/generated/prisma/client';
+import { rateLimit } from './rate-limit';
 
 export type StudentCertificate = {
 	id: string;
@@ -99,6 +100,7 @@ const verifySchema = z.object({
 export const verifyCertificate = createServerFn({ method: 'GET' })
 	.validator((input: unknown) => verifySchema.parse(input))
 	.handler(async ({ data }): Promise<CertificateVerification | null> => {
+		rateLimit('certificate-verify', 30, 60_000);
 		const certificateNo = data.certificateNo.toUpperCase();
 
 		const row = await db.certificate.findUnique({

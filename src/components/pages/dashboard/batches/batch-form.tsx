@@ -166,6 +166,7 @@ export function BatchForm({
 								<Input
 									id="startDate"
 									type="date"
+									className="h-11 md:h-9"
 									aria-invalid={!!errors.startDate}
 									{...register('startDate')}
 								/>
@@ -177,6 +178,7 @@ export function BatchForm({
 								<Input
 									id="endDate"
 									type="date"
+									className="h-11 md:h-9"
 									aria-invalid={!!errors.endDate}
 									{...register('endDate')}
 								/>

@@ -23,6 +23,22 @@ import {
 	SidebarTrigger,
 } from '@/components/ui/sidebar';
 
+const PAGE_TITLES: Record<string, string> = {
+	'/dashboard': 'Overview',
+	'/dashboard/account': 'Account',
+	'/dashboard/applications': 'Applications',
+	'/dashboard/batches': 'Batches',
+	'/dashboard/blog': 'Blog',
+	'/dashboard/certificates': 'Certificates',
+	'/dashboard/enquiries': 'Enquiries',
+	'/dashboard/payments': 'Payments',
+	'/dashboard/programs': 'Programs',
+	'/dashboard/students': 'Students',
+	'/dashboard/my-certificates': 'My certificates',
+	'/dashboard/my-payments': 'My payments',
+	'/dashboard/my-programs': 'My programs',
+};
+
 export const Route = createFileRoute('/dashboard')({
 	head: () => ({
 		meta: [
@@ -47,12 +63,13 @@ function RouteComponent() {
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
+	const segment = pathname.split('/').filter(Boolean).at(-1) ?? '';
 	const pageTitle =
-		pathname === '/dashboard'
-			? 'Overview'
-			: (pathname.split('/').filter(Boolean).at(-1) ?? 'Overview')
-					.replaceAll('-', ' ')
-					.replace(/\b\w/g, (character) => character.toUpperCase());
+		PAGE_TITLES[pathname] ??
+		(segment
+			.replaceAll('-', ' ')
+			.replace(/\b\w/g, (character) => character.toUpperCase()) ||
+			'Overview');
 
 	return (
 		<SidebarProvider>
@@ -81,7 +98,9 @@ function RouteComponent() {
 						</Breadcrumb>
 					</div>
 				</div>
-				<Outlet />
+				<div id="main-content" className="flex-1">
+					<Outlet />
+				</div>
 				<Footer />
 			</SidebarInset>
 		</SidebarProvider>

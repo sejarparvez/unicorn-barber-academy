@@ -42,7 +42,7 @@ export const Route = createFileRoute('/_public/privacy')({
 	component: PrivacyPage,
 });
 
-const LAST_UPDATED = 'August 2025';
+const LAST_UPDATED = '30 November 2026';
 
 const SECTIONS: LegalSectionMeta[] = [
 	{ id: 'collection', number: '01', title: 'Information we collect' },
@@ -50,7 +50,7 @@ const SECTIONS: LegalSectionMeta[] = [
 	{ id: 'sharing', number: '03', title: 'Sharing & disclosure' },
 	{ id: 'retention', number: '04', title: 'Data retention' },
 	{ id: 'rights', number: '05', title: 'Your rights' },
-	{ id: 'cookies', number: '06', title: 'Cookies & analytics' },
+	{ id: 'cookies', number: '06', title: 'Cookies' },
 	{ id: 'security', number: '07', title: 'Security' },
 	{ id: 'changes', number: '08', title: 'Changes to this policy' },
 	{ id: 'contact', number: '09', title: 'Contact us' },
@@ -97,7 +97,7 @@ function PrivacyPage() {
 					/>
 					<KeyTerm
 						term="Collected automatically"
-						description="Basic device and browser details, pages visited, and approximate location from anonymised analytics."
+						description="Basic session details such as sign-in time and device information, stored to keep your account secure. We do not run analytics tracking."
 					/>
 				</ul>
 				<p>
@@ -134,7 +134,7 @@ function PrivacyPage() {
 				<LegalList>
 					<li>
 						With service providers who perform services on our behalf, such as
-						email delivery and analytics
+						email delivery and image hosting
 					</li>
 					<li>
 						With partner salons and barbershops for placement purposes, and only
@@ -196,23 +196,24 @@ function PrivacyPage() {
 
 			<LegalSection section={SECTIONS[5]}>
 				<p>
-					Our website uses cookies and similar technologies to keep the site
-					working and to understand how visitors use it. You can control or
-					clear cookies through your browser settings.
+					This site uses only essential cookies. We do not use analytics,
+					advertising or tracking cookies, and we do not ask for cookie consent
+					because nothing optional is stored.
 				</p>
 				<ul className="grid gap-3 sm:grid-cols-2">
 					<KeyTerm
-						term="Essential cookies"
-						description="Keep the site working — for example, remembering your session and security settings."
+						term="Session cookie"
+						description="Keeps you signed in and remembers your account permissions while you use the dashboard."
 					/>
 					<KeyTerm
-						term="Analytics cookies"
-						description="Anonymised usage data that helps us understand which pages and programs are useful."
+						term="Security data"
+						description="Sign-in time and device details are stored with your session to protect your account."
 					/>
 				</ul>
 				<p>
-					Blocking cookies may affect some parts of the site, but you can still
-					browse our programs and contact the academy.
+					Blocking cookies will prevent you from signing in, but you can still
+					browse our programs and contact the academy. You can clear cookies at
+					any time through your browser settings.
 				</p>
 			</LegalSection>
 

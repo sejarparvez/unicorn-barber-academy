@@ -1,4 +1,5 @@
 import Logo from '@/assets/logo/logo.png';
+import { formatDate } from '@/lib/format';
 
 export type CertificateSheetData = {
 	certificateNo: string;
@@ -9,17 +10,9 @@ export type CertificateSheetData = {
 	revoked?: boolean;
 };
 
-function formatIssued(iso: string) {
-	return new Date(iso).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-	});
-}
-
 export function CertificateSheet({ data }: { data: CertificateSheetData }) {
 	return (
-		<div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-lg border-2 border-primary/40 bg-card p-8 shadow-sm sm:p-12 print:rounded-none print:border-2 print:shadow-none">
+		<div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-lg border-2 border-primary/40 bg-card p-5 shadow-sm sm:p-12 print:rounded-none print:border-2 print:shadow-none">
 			<div className="pointer-events-none absolute inset-3 rounded-md border border-primary/20" />
 			{data.revoked ? (
 				<span className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 font-semibold text-5xl text-destructive/15 uppercase tracking-[0.3em] sm:text-7xl">
@@ -66,9 +59,9 @@ export function CertificateSheet({ data }: { data: CertificateSheetData }) {
 					at Unicorn Barber Training Academy.
 				</p>
 
-				<div className="mt-4 grid w-full grid-cols-2 gap-6 text-left sm:grid-cols-3 sm:items-end">
+				<div className="mt-4 grid w-full grid-cols-1 gap-4 text-left sm:grid-cols-3 sm:items-end sm:gap-6">
 					<div className="flex flex-col gap-1">
-						<span className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+						<span className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 							Certificate no.
 						</span>
 						<span className="font-medium text-foreground text-sm tabular-nums">
@@ -76,15 +69,15 @@ export function CertificateSheet({ data }: { data: CertificateSheetData }) {
 						</span>
 					</div>
 					<div className="flex flex-col gap-1">
-						<span className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+						<span className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 							Issued
 						</span>
 						<span className="font-medium text-foreground text-sm">
-							{formatIssued(data.issuedAt)}
+							{formatDate(data.issuedAt, 'long')}
 						</span>
 					</div>
 					<div className="flex flex-col gap-1 sm:items-end">
-						<span className="w-40 border-foreground/30 border-t pt-1 text-center font-medium text-foreground text-xs">
+						<span className="w-full max-w-40 border-foreground/30 border-t pt-1 text-center font-medium text-foreground text-xs sm:w-40">
 							Authorized signature
 						</span>
 					</div>

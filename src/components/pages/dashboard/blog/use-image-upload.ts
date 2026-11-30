@@ -20,11 +20,16 @@ export function isAcceptedPostImage(type: string) {
 async function uploadToCloudinary(file: File): Promise<string> {
 	const signature = await getPostImageUploadSignature();
 
+	if (Date.now() >= signature.expiresAt * 1000) {
+		throw new Error('This upload link has expired. Please try again.');
+	}
+
 	const formData = new FormData();
 	formData.append('file', file);
 	formData.append('api_key', signature.apiKey);
 	formData.append('timestamp', String(signature.timestamp));
 	formData.append('public_id', signature.publicId);
+	formData.append('allowed_formats', signature.allowedFormats);
 	formData.append('signature', signature.signature);
 
 	const response = await fetch(signature.uploadUrl, {

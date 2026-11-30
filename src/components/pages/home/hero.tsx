@@ -136,7 +136,7 @@ export default function Hero() {
 
 			<div className="relative mx-auto grid max-w-350 grid-cols-1 lg:grid-cols-[1fr_auto_1fr]">
 				{/* Brand banner — mobile only (using unpic Image component with banner asset) */}
-				<div className="order-1 flex items-center justify-center bg-[#0d0d0f] -ml-8 pt-6 pb-5 lg:hidden">
+				<div className="order-1 flex items-center justify-center bg-[#0d0d0f] pt-6 pb-5 lg:hidden">
 					<Image
 						src={banner}
 						layout="fullWidth"
@@ -150,17 +150,20 @@ export default function Hero() {
 
 				{/* Content column */}
 				<div className="order-2 flex flex-col justify-center px-5 pt-10 pb-20 sm:px-10 lg:order-0 lg:min-h-[88vh] lg:px-14 lg:py-0">
-					<p className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 flex items-center gap-3 font-mono text-xs tracking-[0.28em] text-primary">
+					<p className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 flex min-w-0 items-center gap-3 font-mono text-xs leading-relaxed tracking-[0.16em] text-primary sm:tracking-[0.28em]">
 						<span
 							aria-hidden="true"
-							className="h-1.5 w-1.5 rounded-full bg-primary"
+							className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
 						/>
-						ENROLLMENT OPEN &mdash; FALL COHORT
+						<span className="sm:hidden">ENROLLMENT OPEN</span>
+						<span className="hidden sm:inline">
+							ENROLLMENT OPEN &mdash; FALL COHORT
+						</span>
 					</p>
 
 					<h1
 						id="hero-heading"
-						className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:delay-100 mt-5 text-[clamp(2.75rem,12vw,4.5rem)] leading-none tracking-tight sm:text-6xl lg:text-[4.25rem] lg:tracking-normal"
+						className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:delay-100 mt-5 text-[clamp(2.75rem,12vw,4.5rem)] leading-[1.05] tracking-tight sm:text-6xl lg:text-[4.25rem] lg:tracking-normal"
 						style={{ fontFamily: 'var(--font-heading)', fontWeight: 600 }}
 					>
 						Master the fade, <br className="hidden md:block" />

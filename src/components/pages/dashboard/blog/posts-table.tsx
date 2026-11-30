@@ -32,8 +32,28 @@ import {
 	setPostFeatured,
 	setPostStatus,
 } from '@/server/admin/posts';
+import {
+	SortableHeader,
+	type SortColumn,
+	TablePagination,
+	TableToolbar,
+	useTableControls,
+} from '../table-controls';
+
+const COLUMNS: SortColumn<AdminPostSummary>[] = [
+	{ key: 'post', label: 'Post', value: (row) => row.title },
+	{ key: 'category', label: 'Category', value: (row) => row.category },
+	{ key: 'status', label: 'Status', value: (row) => row.status },
+	{ key: 'updated', label: 'Updated', value: (row) => row.updatedAt },
+];
 
 export function PostsTable({ posts }: { posts: AdminPostSummary[] }) {
+	const controls = useTableControls(posts, {
+		searchText: (post) => [post.title, post.category, ...post.tags],
+		columns: COLUMNS,
+		initialSort: { key: 'updated', direction: 'desc' },
+	});
+
 	if (posts.length === 0) {
 		return (
 			<div className="rounded-xl border border-border/70 border-dashed bg-muted/20 px-6 py-16 text-center">
@@ -46,24 +66,41 @@ export function PostsTable({ posts }: { posts: AdminPostSummary[] }) {
 	}
 
 	return (
-		<div className="overflow-x-auto rounded-xl border border-border/70">
-			<table className="w-full min-w-[860px] text-left text-sm">
-				<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
-					<tr>
-						<th className="px-4 py-3">Post</th>
-						<th className="px-4 py-3">Category</th>
-						<th className="px-4 py-3">Status</th>
-						<th className="px-4 py-3">Updated</th>
-						<th className="px-4 py-3 text-right">Actions</th>
-					</tr>
-				</thead>
-				<tbody className="divide-y divide-border/60">
-					{posts.map((post) => (
-						<PostRow key={post.id} post={post} />
-					))}
-				</tbody>
-			</table>
-		</div>
+		<>
+			<TableToolbar
+				query={controls.query}
+				onQueryChange={controls.updateQuery}
+				count={controls.total}
+				placeholder="Search posts"
+			/>
+			<div className="overflow-x-auto rounded-xl border border-border/70">
+				<table className="admin-table w-full min-w-[860px] text-left text-sm">
+					<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
+						<tr>
+							{COLUMNS.map((column) => (
+								<SortableHeader
+									key={column.key}
+									column={column}
+									sort={controls.sort}
+									onSort={controls.toggleSort}
+								/>
+							))}
+							<th className="px-4 py-3 text-right">Actions</th>
+						</tr>
+					</thead>
+					<tbody className="divide-y divide-border/60">
+						{controls.visible.map((post) => (
+							<PostRow key={post.id} post={post} />
+						))}
+					</tbody>
+				</table>
+			</div>
+			<TablePagination
+				page={controls.page}
+				pageCount={controls.pageCount}
+				onPageChange={controls.setPage}
+			/>
+		</>
 	);
 }
 
@@ -76,14 +113,16 @@ function PostRow({ post }: { post: AdminPostSummary }) {
 		action: () => Promise<unknown>,
 		success: string,
 		failure: string,
-	) {
+	): Promise<boolean> {
 		setIsPending(true);
 		try {
 			await action();
 			await router.invalidate();
 			toast.success(success);
+			return true;
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : failure);
+			return false;
 		} finally {
 			setIsPending(false);
 		}
@@ -93,7 +132,7 @@ function PostRow({ post }: { post: AdminPostSummary }) {
 
 	return (
 		<tr className="transition-colors hover:bg-muted/30">
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Post">
 				<div className="flex flex-col gap-0.5">
 					<span className="font-medium text-foreground">{post.title}</span>
 					<span className="text-muted-foreground text-xs">
@@ -101,10 +140,10 @@ function PostRow({ post }: { post: AdminPostSummary }) {
 					</span>
 				</div>
 			</td>
-			<td className="px-4 py-4 text-muted-foreground">
+			<td className="px-4 py-4 text-muted-foreground" data-label="Category">
 				{POST_CATEGORY_LABELS[post.category]}
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Status">
 				<div className="flex flex-wrap gap-1.5">
 					<Badge
 						variant="outline"
@@ -123,10 +162,13 @@ function PostRow({ post }: { post: AdminPostSummary }) {
 					) : null}
 				</div>
 			</td>
-			<td className="px-4 py-4 text-muted-foreground text-xs tabular-nums">
+			<td
+				className="px-4 py-4 text-muted-foreground text-xs tabular-nums"
+				data-label="Updated"
+			>
 				{formatPostDate(post.updatedAt)}
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Actions">
 				<div className="flex items-center justify-end gap-1">
 					<Button
 						variant="outline"
@@ -223,7 +265,11 @@ function PostRow({ post }: { post: AdminPostSummary }) {
 											() => deletePost({ data: { id: post.id } }),
 											'Post deleted.',
 											'Could not delete the post.',
-										).then(() => setConfirmOpen(false));
+										).then((ok) => {
+											if (ok) {
+												setConfirmOpen(false);
+											}
+										});
 									}}
 									disabled={isPending}
 									className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

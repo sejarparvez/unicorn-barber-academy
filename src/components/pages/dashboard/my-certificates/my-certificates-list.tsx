@@ -3,15 +3,8 @@ import { Link } from '@tanstack/react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { formatDate } from '@/lib/format';
 import type { StudentCertificate } from '@/server/certificates';
-
-function formatDate(iso: string) {
-	return new Date(iso).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-	});
-}
 
 export function MyCertificatesList({
 	certificates,

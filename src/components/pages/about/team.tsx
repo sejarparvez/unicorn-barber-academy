@@ -1,7 +1,6 @@
 import { IconArrowRight, IconSchool, IconScissors } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { SectionHeading } from '@/components/pages/home/section-heading';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import {
 	Card,
@@ -10,25 +9,28 @@ import {
 	CardHeader,
 } from '@/components/ui/card';
 
-// TODO: replace with the real faculty names, photos and specialities before launch.
+/**
+ * Teaching areas, not invented individuals. Real permissioned faculty profiles
+ * can replace these entries when available.
+ */
 const FACULTY = [
 	{
-		name: 'Arif Hossain',
-		role: 'Founder & Lead Barbering Instructor',
+		name: 'Barbering team',
+		role: 'Foundation and fade instructors',
 		specialities: ['Classic cuts', 'Fades', 'Straight razor'],
-		note: 'Still cuts five days a week. Believes a demo is only useful if a student can repeat it.',
+		note: 'Demonstrations are repeated until students can perform each cut unaided on a live client.',
 	},
 	{
-		name: 'Tania Sultana',
-		role: 'Colour & Styling Lead',
+		name: 'Colour & styling team',
+		role: 'Colour and styling instructors',
 		specialities: ['Colour theory', 'Styling', 'Bridal'],
-		note: 'Turns colour theory into something you can see, mix and defend in front of a client.',
+		note: 'Colour theory is taught as a plan students can explain, mix and stand behind.',
 	},
 	{
-		name: 'Moinul Islam',
-		role: 'Placement & Admissions',
+		name: 'Placement support',
+		role: 'Careers and admissions',
 		specialities: ['Portfolios', 'Interviews', 'Salon network'],
-		note: 'Knows which shops are hiring and what they actually look for behind the chair.',
+		note: 'Portfolio reviews, mock interviews and introductions to salons hiring junior barbers and stylists.',
 	},
 ];
 
@@ -37,20 +39,11 @@ const INSTRUCTORS_LINK: { label: string; to: string } = {
 	to: '/instructors',
 };
 
-function initials(name: string) {
-	return name
-		.split(' ')
-		.map((part) => part[0])
-		.join('')
-		.slice(0, 2)
-		.toUpperCase();
-}
-
 export default function Team() {
 	return (
 		<section
 			aria-labelledby="team-heading"
-			className="relative overflow-hidden border-b border-border/60 bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden border-b border-border/60 bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -61,14 +54,14 @@ export default function Team() {
 				<div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
 					<SectionHeading
 						id="team-heading"
-						eyebrow="The people behind the chair"
+						eyebrow="How we teach"
 						title={
 							<>
-								Taught by people who still{' '}
-								<span className="text-primary">work the floor</span>.
+								Taught by working{' '}
+								<span className="text-primary">professionals</span>.
 							</>
 						}
-						description="Working professionals, not career lecturers. They bring the current shop floor into every class."
+						description="Each teaching area is led by working professionals, bringing current salon practice into every class."
 					/>
 
 					<Link
@@ -96,14 +89,12 @@ export default function Team() {
 
 							<CardHeader className="pt-7">
 								<div className="flex items-start justify-between gap-4">
-									<Avatar
-										size="lg"
-										className="size-14 border border-primary/30"
+									<span
+										aria-hidden="true"
+										className="flex size-14 items-center justify-center rounded-full border border-primary/30 bg-primary/10 font-semibold text-primary text-sm"
 									>
-										<AvatarFallback className="bg-primary/10 font-semibold text-primary text-sm">
-											{initials(member.name)}
-										</AvatarFallback>
-									</Avatar>
+										<IconScissors className="size-5" stroke={1.5} />
+									</span>
 									<IconScissors
 										className="size-4 text-primary/40"
 										stroke={1.5}
@@ -131,7 +122,7 @@ export default function Team() {
 										<li key={speciality}>
 											<Badge
 												variant="outline"
-												className="text-[9px] text-muted-foreground uppercase tracking-[0.14em]"
+												className="text-[11px] text-muted-foreground uppercase tracking-[0.14em] sm:text-[11px]"
 											>
 												{speciality}
 											</Badge>
@@ -141,7 +132,7 @@ export default function Team() {
 							</CardContent>
 
 							<CardFooter className="mt-auto border-border/60 border-t pt-4 pb-6">
-								<span className="inline-flex items-center gap-2 text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+								<span className="inline-flex items-center gap-2 text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
 									<IconSchool
 										className="size-3.5 text-primary/70"
 										stroke={1.75}

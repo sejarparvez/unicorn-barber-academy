@@ -86,7 +86,7 @@ export function MyPaymentsList({ data }: { data: MyPayments }) {
 
 							<dl className="grid grid-cols-3 gap-3 border-border/60 border-t pt-4 text-sm">
 								<div className="flex flex-col gap-0.5">
-									<dt className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+									<dt className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 										Total
 									</dt>
 									<dd className="tabular-nums">
@@ -94,7 +94,7 @@ export function MyPaymentsList({ data }: { data: MyPayments }) {
 									</dd>
 								</div>
 								<div className="flex flex-col gap-0.5">
-									<dt className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+									<dt className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 										Paid
 									</dt>
 									<dd className="tabular-nums">
@@ -102,7 +102,7 @@ export function MyPaymentsList({ data }: { data: MyPayments }) {
 									</dd>
 								</div>
 								<div className="flex flex-col gap-0.5">
-									<dt className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+									<dt className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 										Balance
 									</dt>
 									<dd className="tabular-nums">
@@ -118,7 +118,7 @@ export function MyPaymentsList({ data }: { data: MyPayments }) {
 							) : (
 								<div className="overflow-x-auto rounded-lg border border-border/60">
 									<table className="w-full min-w-[480px] text-left text-sm">
-										<thead className="border-border/60 border-b bg-muted/40 font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+										<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 											<tr>
 												<th className="px-3 py-2">Date</th>
 												<th className="px-3 py-2">Method</th>

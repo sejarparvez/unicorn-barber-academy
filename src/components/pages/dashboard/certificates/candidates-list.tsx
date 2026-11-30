@@ -14,22 +14,12 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/format';
 import { formatTaka } from '@/lib/utils';
 import {
 	type CertificateCandidate,
 	issueCertificate,
 } from '@/server/admin/certificates';
-
-function formatDate(iso: string | null) {
-	if (!iso) {
-		return '—';
-	}
-	return new Date(iso).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-	});
-}
 
 export function CertificateCandidates({
 	candidates,

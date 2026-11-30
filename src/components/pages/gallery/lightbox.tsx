@@ -7,6 +7,7 @@ import {
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { Image } from '@unpic/react';
+import { useRef } from 'react';
 import type { ProgramOption } from '@/components/pages/programs/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,33 @@ export default function GalleryLightbox({
 		onIndexChange((index + direction + images.length) % images.length);
 	};
 
+	const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+	const handleTouchStart = (event: React.TouchEvent) => {
+		const touch = event.touches[0];
+		if (touch) {
+			touchStart.current = { x: touch.clientX, y: touch.clientY };
+		}
+	};
+
+	const handleTouchEnd = (event: React.TouchEvent) => {
+		const start = touchStart.current;
+		touchStart.current = null;
+		if (!start || !hasMultiple) {
+			return;
+		}
+		const touch = event.changedTouches[0];
+		if (!touch) {
+			return;
+		}
+		const dx = touch.clientX - start.x;
+		const dy = touch.clientY - start.y;
+		// Horizontal swipes only: ignore vertical page scrolls.
+		if (Math.abs(dx) > 50 && Math.abs(dy) < Math.abs(dx)) {
+			goTo(dx < 0 ? 1 : -1);
+		}
+	};
+
 	return (
 		<Dialog.Root
 			open={image !== undefined}
@@ -56,6 +84,7 @@ export default function GalleryLightbox({
 				{image && (
 					<Dialog.Popup
 						className="fixed inset-0 z-[60] flex flex-col outline-none"
+						aria-keyshortcuts="ArrowLeft ArrowRight"
 						onKeyDown={(event) => {
 							if (event.key === 'ArrowLeft') {
 								event.preventDefault();
@@ -69,14 +98,14 @@ export default function GalleryLightbox({
 					>
 						<header className="flex items-start justify-between gap-4 px-4 py-4 sm:px-8 sm:py-6">
 							<div className="min-w-0">
-								<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+								<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 									From the floor
 								</p>
 								<Dialog.Title className="mt-1 truncate font-semibold text-lg text-foreground tracking-tight sm:text-xl">
 									{image.caption}
 								</Dialog.Title>
 								<Dialog.Description className="sr-only">
-									{image.alt}
+									{image.alt}. Swipe or use the arrow keys to browse images.
 								</Dialog.Description>
 							</div>
 
@@ -85,7 +114,7 @@ export default function GalleryLightbox({
 									<Button
 										variant="outline"
 										size="icon"
-										className="shrink-0 border-border/70 bg-background/60 backdrop-blur"
+										className="size-11 shrink-0 border-border/70 bg-background/60 backdrop-blur md:size-9"
 									/>
 								}
 							>
@@ -94,7 +123,11 @@ export default function GalleryLightbox({
 							</Dialog.Close>
 						</header>
 
-						<div className="relative flex min-h-0 flex-1 items-center justify-center gap-2 px-2 sm:gap-5 sm:px-6">
+						<div
+							className="relative flex min-h-0 flex-1 items-center justify-center gap-2 px-2 sm:gap-5 sm:px-6"
+							onTouchStart={handleTouchStart}
+							onTouchEnd={handleTouchEnd}
+						>
 							{hasMultiple && (
 								<Button
 									type="button"
@@ -118,7 +151,7 @@ export default function GalleryLightbox({
 								sizes="(min-width: 1024px) 76vw, 100vw"
 								priority
 								unstyled
-								className="max-h-[min(72vh,820px)] w-auto max-w-full rounded-xl border border-white/10 object-contain shadow-2xl shadow-black/60"
+								className="max-h-[min(72vh,820px)] w-auto min-w-0 max-w-[calc(100%-5rem)] rounded-xl border border-white/10 object-contain shadow-2xl shadow-black/60 sm:max-w-full"
 							/>
 
 							{hasMultiple && (
@@ -139,7 +172,7 @@ export default function GalleryLightbox({
 							<div className="flex min-w-0 items-center gap-3">
 								<Badge
 									variant="outline"
-									className="shrink-0 border-primary/30 text-[9px] text-primary uppercase tracking-[0.16em]"
+									className="shrink-0 border-primary/30 text-[10px] sm:text-[11px] text-primary uppercase tracking-[0.16em]"
 								>
 									{image.category}
 								</Badge>
@@ -149,7 +182,7 @@ export default function GalleryLightbox({
 							</div>
 
 							<div className="flex shrink-0 items-center justify-between gap-5 sm:justify-end">
-								<span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+								<span className="font-mono text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
 									{String((index ?? 0) + 1).padStart(2, '0')} /{' '}
 									{String(images.length).padStart(2, '0')}
 								</span>
@@ -158,7 +191,7 @@ export default function GalleryLightbox({
 									<Link
 										to="/programs/$slug"
 										params={{ slug: image.programSlug }}
-										className="group inline-flex items-center gap-1.5 font-semibold text-[10px] text-primary uppercase tracking-[0.16em]"
+										className="group inline-flex items-center gap-1.5 font-semibold text-[11px] text-primary uppercase tracking-[0.16em]"
 									>
 										{program?.title ?? 'Explore the program'}
 										<IconArrowUpRight
@@ -169,7 +202,7 @@ export default function GalleryLightbox({
 								) : (
 									<Link
 										to="/programs"
-										className="group inline-flex items-center gap-1.5 font-semibold text-[10px] text-primary uppercase tracking-[0.16em]"
+										className="group inline-flex items-center gap-1.5 font-semibold text-[11px] text-primary uppercase tracking-[0.16em]"
 									>
 										Explore programs
 										<IconArrowUpRight

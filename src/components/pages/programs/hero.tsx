@@ -121,10 +121,10 @@ export default function ProgramsHero({ programs }: { programs: Program[] }) {
 						/>
 
 						<div className="flex items-center justify-between gap-4">
-							<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+							<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 								Jump to a program
 							</p>
-							<span className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground/60 uppercase tracking-[0.18em]">
+							<span className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground/60 uppercase tracking-[0.18em]">
 								<IconClock className="size-3.5" stroke={1.6} />
 								{programs.length} tracks
 							</span>
@@ -142,7 +142,7 @@ export default function ProgramsHero({ programs }: { programs: Program[] }) {
 											<span className="block truncate font-medium text-foreground text-sm transition-colors group-hover:text-primary">
 												{program.title}
 											</span>
-											<span className="mt-0.5 block font-medium text-[9px] text-muted-foreground uppercase tracking-[0.16em]">
+											<span className="mt-0.5 block font-medium text-[10px] sm:text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
 												{program.category} · {program.duration}
 											</span>
 										</span>
@@ -162,7 +162,7 @@ export default function ProgramsHero({ programs }: { programs: Program[] }) {
 				<dl className="motion-safe:animate-in motion-safe:fade-in motion-safe:delay-200 mt-8 grid grid-cols-2 gap-6 sm:grid-cols-4">
 					{programStats(programs.length).map((stat) => (
 						<div key={stat.label} className="flex flex-col gap-1">
-							<dt className="order-2 font-semibold text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+							<dt className="order-2 font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
 								{stat.label}
 							</dt>
 							<dd className="order-1 font-bold text-3xl text-primary tracking-tight">

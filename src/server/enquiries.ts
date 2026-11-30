@@ -5,6 +5,7 @@ import {
 } from '@/components/pages/contact/form-schema';
 import { db } from '@/lib/db';
 import { sendMail } from '@/server/mail';
+import { rateLimit } from './rate-limit';
 
 function escapeHtml(value: string) {
 	return value
@@ -50,6 +51,7 @@ async function notifyAdmissions(values: ContactFormValues) {
 export const submitEnquiry = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => contactSchema.parse(input))
 	.handler(async ({ data }): Promise<{ id: string }> => {
+		rateLimit('contact-enquiry', 5, 60_000);
 		const enquiry = await db.enquiry.create({
 			data: {
 				name: data.name,

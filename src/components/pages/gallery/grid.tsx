@@ -40,7 +40,7 @@ export default function GalleryGrid({
 		<section
 			id="gallery"
 			aria-labelledby="gallery-heading"
-			className="section-light relative scroll-mt-24 overflow-hidden border-y border-border/60 bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="section-light relative scroll-mt-24 overflow-hidden border-y border-border/60 bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -52,18 +52,19 @@ export default function GalleryGrid({
 					<SectionHeading
 						id="gallery-heading"
 						as="h1"
-						eyebrow="From the floor"
+						eyebrow="The crafts"
 						title={
 							<>
-								The work, <span className="text-primary">unfiltered</span>.
+								A preview of what we <span className="text-primary">teach</span>
+								.
 							</>
 						}
-						description="No stock smiles, no staged showroom. Browse the crafts we actually teach, then open any frame to see it full size."
+						description="Barbering, styling, colour and makeup work like the services taught at the academy. Preview imagery is sourced from Unsplash — open any frame to see it full size."
 					/>
 
 					<Badge
 						variant="outline"
-						className="shrink-0 self-start border-primary/30 text-[9px] text-primary tracking-[0.18em] sm:self-auto"
+						className="shrink-0 self-start border-primary/30 text-[10px] sm:text-[11px] text-primary tracking-[0.18em] sm:self-auto"
 					>
 						{GALLERY_IMAGES.length} FRAMES
 					</Badge>
@@ -82,7 +83,7 @@ export default function GalleryGrid({
 									onClick={() => selectFilter(filter)}
 									aria-pressed={active}
 									className={cn(
-										'inline-flex items-center gap-2 rounded-full border px-3.5 py-2 font-semibold text-[10px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+										'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2.5 font-semibold text-xs uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background md:min-h-0 md:px-3.5 md:py-2 md:text-[11px]',
 										active
 											? 'border-primary bg-primary text-primary-foreground'
 											: 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-primary',
@@ -91,7 +92,7 @@ export default function GalleryGrid({
 									{filter}
 									<span
 										className={cn(
-											'rounded-full px-1.5 py-0.5 font-mono text-[9px]',
+											'rounded-full px-1.5 py-0.5 font-mono text-[11px]',
 											active
 												? 'bg-primary-foreground/15 text-primary-foreground'
 												: 'bg-muted text-muted-foreground',
@@ -106,7 +107,7 @@ export default function GalleryGrid({
 
 					<p
 						aria-live="polite"
-						className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]"
+						className="font-mono text-[11px] text-muted-foreground uppercase tracking-[0.16em]"
 					>
 						Showing {visibleImages.length} of {GALLERY_IMAGES.length}
 					</p>
@@ -142,7 +143,7 @@ export default function GalleryGrid({
 								<span className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-4">
 									<Badge
 										variant="outline"
-										className="border-white/25 bg-black/35 text-[8px] text-white/80 uppercase tracking-[0.16em] backdrop-blur"
+										className="border-white/25 bg-black/35 text-[11px] text-white uppercase tracking-[0.16em] backdrop-blur"
 									>
 										{image.category}
 									</Badge>
@@ -153,7 +154,7 @@ export default function GalleryGrid({
 
 								<span
 									aria-hidden="true"
-									className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover/gallery:opacity-100 group-focus-visible/gallery:opacity-100"
+									className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white opacity-100 backdrop-blur transition-opacity duration-300 sm:opacity-0 sm:group-hover/gallery:opacity-100 sm:group-focus-visible/gallery:opacity-100"
 								>
 									<IconMaximize className="size-3.5" stroke={1.75} />
 								</span>
@@ -161,18 +162,6 @@ export default function GalleryGrid({
 						</li>
 					))}
 				</ul>
-
-				<p className="mt-10 text-center text-[10px] text-muted-foreground/70 uppercase tracking-[0.16em]">
-					Preview imagery sourced from{' '}
-					<a
-						href="https://unsplash.com"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="text-primary transition-colors hover:text-primary/80"
-					>
-						Unsplash
-					</a>
-				</p>
 			</div>
 
 			<GalleryLightbox

@@ -39,7 +39,7 @@ export default function Values() {
 	return (
 		<section
 			aria-labelledby="values-heading"
-			className="relative overflow-hidden border-b border-border/60 bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden border-b border-border/60 bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -62,7 +62,7 @@ export default function Values() {
 
 					<Badge
 						variant="outline"
-						className="shrink-0 self-start border-primary/30 text-[9px] text-primary tracking-[0.18em] sm:self-auto"
+						className="shrink-0 self-start border-primary/30 text-[11px] text-primary tracking-[0.18em] sm:self-auto sm:text-[11px]"
 					>
 						THE UNICORN WAY
 					</Badge>
@@ -84,7 +84,7 @@ export default function Values() {
 
 						<CardContent className="relative flex h-full flex-col justify-between gap-10 py-2">
 							<div>
-								<p className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+								<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em] sm:text-xs">
 									Our promise
 								</p>
 								<p className="mt-5 text-balance font-semibold text-2xl text-foreground leading-tight tracking-tight sm:text-3xl">
@@ -100,7 +100,7 @@ export default function Values() {
 								<span className="font-bold text-3xl text-primary tracking-tight">
 									60+
 								</span>
-								<span className="text-[10px] text-muted-foreground uppercase leading-snug tracking-[0.18em]">
+								<span className="text-[11px] text-muted-foreground uppercase leading-snug tracking-[0.18em]">
 									Partner salons
 									<br />
 									recruiting from cohorts

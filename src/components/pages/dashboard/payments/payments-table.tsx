@@ -20,8 +20,45 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatTaka } from '@/lib/utils';
 import { type AdminPayment, deletePayment } from '@/server/admin/payments';
+import {
+	SortableHeader,
+	type SortColumn,
+	TablePagination,
+	TableToolbar,
+	useTableControls,
+} from '../table-controls';
+
+const COLUMNS: SortColumn<AdminPayment>[] = [
+	{ key: 'paidAt', label: 'Date', value: (row) => row.paidAt },
+	{ key: 'student', label: 'Student', value: (row) => row.studentName },
+	{
+		key: 'program',
+		label: 'Program & batch',
+		value: (row) => `${row.programTitle} ${row.batchName}`,
+	},
+	{ key: 'method', label: 'Method', value: (row) => row.method },
+	{ key: 'reference', label: 'Reference', value: (row) => row.reference ?? '' },
+	{
+		key: 'amount',
+		label: 'Amount',
+		value: (row) => row.amount,
+		className: 'px-4 py-3 text-right',
+	},
+];
 
 export function PaymentsTable({ payments }: { payments: AdminPayment[] }) {
+	const controls = useTableControls(payments, {
+		searchText: (payment) => [
+			payment.studentName,
+			payment.studentEmail,
+			payment.admissionNo ?? '',
+			payment.programTitle,
+			payment.reference ?? '',
+		],
+		columns: COLUMNS,
+		initialSort: { key: 'paidAt', direction: 'desc' },
+	});
+
 	if (payments.length === 0) {
 		return (
 			<div className="rounded-xl border border-dashed border-border/70 bg-muted/20 px-6 py-16 text-center">
@@ -34,26 +71,41 @@ export function PaymentsTable({ payments }: { payments: AdminPayment[] }) {
 	}
 
 	return (
-		<div className="overflow-x-auto rounded-xl border border-border/70">
-			<table className="w-full min-w-[900px] text-left text-sm">
-				<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
-					<tr>
-						<th className="px-4 py-3">Date</th>
-						<th className="px-4 py-3">Student</th>
-						<th className="px-4 py-3">Program &amp; batch</th>
-						<th className="px-4 py-3">Method</th>
-						<th className="px-4 py-3">Reference</th>
-						<th className="px-4 py-3 text-right">Amount</th>
-						<th className="px-4 py-3 text-right">Actions</th>
-					</tr>
-				</thead>
-				<tbody className="divide-y divide-border/60">
-					{payments.map((payment) => (
-						<PaymentRow key={payment.id} payment={payment} />
-					))}
-				</tbody>
-			</table>
-		</div>
+		<>
+			<TableToolbar
+				query={controls.query}
+				onQueryChange={controls.updateQuery}
+				count={controls.total}
+				placeholder="Search payments"
+			/>
+			<div className="overflow-x-auto rounded-xl border border-border/70">
+				<table className="admin-table w-full min-w-[900px] text-left text-sm">
+					<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
+						<tr>
+							{COLUMNS.map((column) => (
+								<SortableHeader
+									key={column.key}
+									column={column}
+									sort={controls.sort}
+									onSort={controls.toggleSort}
+								/>
+							))}
+							<th className="px-4 py-3 text-right">Actions</th>
+						</tr>
+					</thead>
+					<tbody className="divide-y divide-border/60">
+						{controls.visible.map((payment) => (
+							<PaymentRow key={payment.id} payment={payment} />
+						))}
+					</tbody>
+				</table>
+			</div>
+			<TablePagination
+				page={controls.page}
+				pageCount={controls.pageCount}
+				onPageChange={controls.setPage}
+			/>
+		</>
 	);
 }
 
@@ -82,10 +134,10 @@ function PaymentRow({ payment }: { payment: AdminPayment }) {
 
 	return (
 		<tr className="align-top transition-colors hover:bg-muted/30">
-			<td className="px-4 py-4 text-muted-foreground text-xs">
+			<td className="px-4 py-4 text-muted-foreground text-xs" data-label="Date">
 				{formatPaymentDate(payment.paidAt)}
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Student">
 				<div className="flex flex-col gap-0.5">
 					<span className="font-medium text-foreground">
 						{payment.studentName}
@@ -95,7 +147,7 @@ function PaymentRow({ payment }: { payment: AdminPayment }) {
 					</span>
 				</div>
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Program & batch">
 				<div className="flex flex-col gap-0.5">
 					<span className="font-medium text-foreground">
 						{payment.programTitle}
@@ -105,18 +157,24 @@ function PaymentRow({ payment }: { payment: AdminPayment }) {
 					</span>
 				</div>
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Method">
 				<Badge variant="outline" className="text-muted-foreground">
 					{PAYMENT_METHOD_LABELS[payment.method]}
 				</Badge>
 			</td>
-			<td className="px-4 py-4 text-muted-foreground text-xs">
+			<td
+				className="px-4 py-4 text-muted-foreground text-xs"
+				data-label="Reference"
+			>
 				{payment.reference ?? '—'}
 			</td>
-			<td className="px-4 py-4 text-right font-medium tabular-nums">
+			<td
+				className="px-4 py-4 text-right font-medium tabular-nums"
+				data-label="Amount"
+			>
 				{formatTaka(payment.amount)}
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Actions">
 				<div className="flex items-center justify-end">
 					<AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
 						<Button

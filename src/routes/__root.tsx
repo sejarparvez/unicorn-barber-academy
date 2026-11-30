@@ -46,7 +46,7 @@ export const Route = createRootRoute({
 			{ name: 'apple-mobile-web-app-capable', content: 'yes' },
 			{ name: 'format-detection', content: 'telephone=no' },
 			{ name: 'theme-color', content: SITE.themeColor },
-			{ name: 'color-scheme', content: 'dark light' },
+			{ name: 'color-scheme', content: 'dark' },
 			{ name: 'author', content: SITE.name },
 			// Legacy local-search signals; harmless alongside the LocalBusiness JSON-LD.
 			{ name: 'geo.region', content: 'BD-13' },
@@ -107,6 +107,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body>
+				<a
+					href="#main-content"
+					className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+				>
+					Skip to content
+				</a>
 				{children}
 				<Toaster richColors />
 				{import.meta.env.DEV ? (

@@ -3,7 +3,7 @@ import {
 	IconCalendarEvent,
 	IconCash,
 	IconClock,
-	IconCurrencyTaka,
+	IconPhone,
 	IconUsers,
 } from '@tabler/icons-react';
 import { Link, useRouter } from '@tanstack/react-router';
@@ -16,9 +16,20 @@ import {
 	formatPaymentDate,
 	PAYMENT_METHOD_LABELS,
 } from '@/components/pages/payments/types';
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatDate } from '@/lib/format';
 import { formatTaka } from '@/lib/utils';
 import {
 	type AdminApplication,
@@ -26,14 +37,6 @@ import {
 } from '@/server/admin/enrollments';
 import type { EnrollmentPayments } from '@/server/admin/payments';
 import { actionsFor } from './actions';
-
-function formatDate(iso: string) {
-	return new Date(iso).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-	});
-}
 
 function DataRow({ label, value }: { label: string; value: React.ReactNode }) {
 	return (
@@ -103,7 +106,7 @@ function PaymentsSection({
 			<CardContent className="flex flex-col gap-4">
 				<dl className="grid grid-cols-3 gap-3 text-sm">
 					<div className="flex flex-col gap-0.5">
-						<dt className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+						<dt className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 							Total
 						</dt>
 						<dd className="tabular-nums">
@@ -111,7 +114,7 @@ function PaymentsSection({
 						</dd>
 					</div>
 					<div className="flex flex-col gap-0.5">
-						<dt className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+						<dt className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 							Paid
 						</dt>
 						<dd className="tabular-nums">
@@ -119,7 +122,7 @@ function PaymentsSection({
 						</dd>
 					</div>
 					<div className="flex flex-col gap-0.5">
-						<dt className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+						<dt className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 							Balance
 						</dt>
 						<dd className="tabular-nums">
@@ -131,7 +134,7 @@ function PaymentsSection({
 				{payments && payments.payments.length > 0 ? (
 					<div className="overflow-x-auto rounded-lg border border-border/60">
 						<table className="w-full min-w-[560px] text-left text-sm">
-							<thead className="border-border/60 border-b bg-muted/40 font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+							<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 								<tr>
 									<th className="px-3 py-2">Date</th>
 									<th className="px-3 py-2">Method</th>
@@ -182,6 +185,10 @@ export function ApplicationDetail({
 }) {
 	const router = useRouter();
 	const [isPending, setIsPending] = useState(false);
+	const [decision, setDecision] = useState<{
+		status: EnrollmentStatus;
+		label: string;
+	} | null>(null);
 	const actions = actionsFor(application.status);
 
 	const age = differenceInYears(new Date(), parseISO(application.dateOfBirth));
@@ -240,7 +247,7 @@ export function ApplicationDetail({
 
 						{application.admissionNo ? (
 							<div className="flex flex-col items-start gap-1 sm:items-end">
-								<span className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+								<span className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 									Admission no.
 								</span>
 								<Badge
@@ -290,7 +297,7 @@ export function ApplicationDetail({
 							</dd>
 						</div>
 						<div className="flex items-center gap-2.5">
-							<IconCurrencyTaka
+							<IconPhone
 								className="size-4 shrink-0 text-primary/80"
 								stroke={1.6}
 								aria-hidden="true"
@@ -310,13 +317,55 @@ export function ApplicationDetail({
 									key={action.status}
 									variant={action.primary ? 'default' : 'outline'}
 									disabled={isPending}
-									onClick={() => void changeStatus(action.status, action.label)}
+									onClick={() =>
+										setDecision({ status: action.status, label: action.label })
+									}
 								>
 									{action.label}
 								</Button>
 							))
 						)}
 					</div>
+					<AlertDialog
+						open={decision !== null}
+						onOpenChange={(open) => {
+							if (!open) {
+								setDecision(null);
+							}
+						}}
+					>
+						<AlertDialogContent>
+							<AlertDialogHeader>
+								<AlertDialogTitle>
+									{decision?.label} this application?
+								</AlertDialogTitle>
+								<AlertDialogDescription>
+									{decision?.status === 'active' && !application.admissionNo
+										? 'Approving generates an admission number, emails the student and uses a seat in this batch.'
+										: `The status will change to ${decision?.label?.toLowerCase()} and the student will be notified by email.`}
+								</AlertDialogDescription>
+							</AlertDialogHeader>
+							<AlertDialogFooter>
+								<AlertDialogCancel disabled={isPending}>
+									Cancel
+								</AlertDialogCancel>
+								<AlertDialogAction
+									disabled={isPending}
+									onClick={(event) => {
+										event.preventDefault();
+										if (!decision) {
+											return;
+										}
+										const selected = decision;
+										setDecision(null);
+										void changeStatus(selected.status, selected.label);
+									}}
+								>
+									Confirm {decision?.label?.toLowerCase()}
+								</AlertDialogAction>
+							</AlertDialogFooter>
+						</AlertDialogContent>
+					</AlertDialog>
 				</CardContent>
 			</Card>
 

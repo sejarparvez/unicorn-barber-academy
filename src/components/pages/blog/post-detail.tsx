@@ -94,12 +94,12 @@ export function PostDetailPage({
 							<Link
 								to="/blog"
 								search={{ category: post.category }}
-								className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 font-semibold text-[10px] text-primary uppercase tracking-[0.16em] transition-colors hover:bg-primary/20"
+								className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 font-semibold text-[11px] text-primary uppercase tracking-[0.16em] transition-colors hover:bg-primary/20"
 							>
 								{POST_CATEGORY_LABELS[post.category]}
 							</Link>
 							{post.featured ? (
-								<span className="inline-flex items-center rounded-full border border-primary/40 px-3 py-1 font-semibold text-[10px] text-primary uppercase tracking-[0.16em]">
+								<span className="inline-flex items-center rounded-full border border-primary/40 px-3 py-1 font-semibold text-[11px] text-primary uppercase tracking-[0.16em]">
 									Featured
 								</span>
 							) : null}
@@ -184,7 +184,7 @@ export function PostDetailPage({
 
 							{post.tags.length > 0 ? (
 								<ul className="mt-10 flex flex-wrap items-center gap-2 border-border border-t pt-6">
-									<li className="font-semibold text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+									<li className="font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
 										Tags
 									</li>
 									{post.tags.map((tag) => (

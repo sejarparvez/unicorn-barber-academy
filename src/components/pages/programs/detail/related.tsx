@@ -15,7 +15,7 @@ export default function RelatedPrograms({ programs }: { programs: Program[] }) {
 	return (
 		<section
 			aria-labelledby="related-programs-heading"
-			className="relative overflow-hidden border-b border-border/60 bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden border-b border-border/60 bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -66,7 +66,7 @@ export default function RelatedPrograms({ programs }: { programs: Program[] }) {
 										<ProgramNumber position={program.position} />
 										<Badge
 											variant="outline"
-											className="border-primary/25 text-[9px] text-primary uppercase tracking-[0.14em]"
+											className="border-primary/25 text-[10px] sm:text-[11px] text-primary uppercase tracking-[0.14em]"
 										>
 											{program.category}
 										</Badge>
@@ -87,7 +87,7 @@ export default function RelatedPrograms({ programs }: { programs: Program[] }) {
 										{program.description}
 									</p>
 
-									<div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 font-medium text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+									<div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
 										<span>{program.duration}</span>
 										<span aria-hidden="true" className="text-border">
 											·
@@ -97,7 +97,7 @@ export default function RelatedPrograms({ programs }: { programs: Program[] }) {
 								</CardContent>
 
 								<CardFooter className="mt-5 justify-between border-border/60 border-t pt-4 pb-6">
-									<span className="inline-flex items-center gap-1.5 font-semibold text-[10px] text-primary uppercase tracking-[0.16em]">
+									<span className="inline-flex items-center gap-1.5 font-semibold text-[11px] text-primary uppercase tracking-[0.16em]">
 										View program
 									</span>
 									<IconArrowUpRight

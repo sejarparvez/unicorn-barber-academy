@@ -3,6 +3,7 @@ import type { EnrollmentStatus } from '@/components/pages/enroll/types';
 import { ensureSession } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
 import { interestLabel } from '@/server/admin/enquiries';
+import { summarizeFinances } from './payment-totals';
 
 export type AdminOverviewStats = {
 	pendingApplications: number;
@@ -71,8 +72,7 @@ async function loadAdminOverview(): Promise<AdminOverview> {
 		runningBatches,
 		certificatesIssued,
 		completedPrograms,
-		collected,
-		activeEnrollments,
+		financeEnrollments,
 		applicationRows,
 		enquiryRows,
 		programs,
@@ -85,10 +85,9 @@ async function loadAdminOverview(): Promise<AdminOverview> {
 		db.batch.count({ where: { status: 'running' } }),
 		db.certificate.count(),
 		db.enrollment.count({ where: { status: 'completed' } }),
-		db.payment.aggregate({ _sum: { amount: true } }),
 		db.enrollment.findMany({
-			where: { status: 'active' },
 			select: {
+				status: true,
 				batch: { select: { program: { select: { price: true } } } },
 				payments: { select: { amount: true } },
 			},
@@ -120,13 +119,7 @@ async function loadAdminOverview(): Promise<AdminOverview> {
 		db.program.findMany({ select: { slug: true, title: true } }),
 	]);
 
-	const outstanding = activeEnrollments.reduce((sum, enrollment) => {
-		const paid = enrollment.payments.reduce(
-			(total, payment) => total + payment.amount,
-			0,
-		);
-		return sum + Math.max(enrollment.batch.program.price - paid, 0);
-	}, 0);
+	const finances = summarizeFinances(financeEnrollments);
 
 	const programTitles = new Map(
 		programs.map((program) => [program.slug, program.title]),
@@ -138,8 +131,8 @@ async function loadAdminOverview(): Promise<AdminOverview> {
 			activeStudents,
 			newEnquiries,
 			runningBatches,
-			collected: collected._sum.amount ?? 0,
-			outstanding,
+			collected: finances.collected,
+			outstanding: finances.outstanding,
 			certificatesIssued,
 			completedPrograms,
 		},

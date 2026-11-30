@@ -27,7 +27,7 @@ export default function Story() {
 	return (
 		<section
 			aria-labelledby="story-heading"
-			className="section-light relative overflow-hidden border-b border-border bg-background px-4 py-24 sm:px-6 lg:px-10"
+			className="section-light relative overflow-hidden border-b border-border bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
 		>
 			<div
 				aria-hidden="true"
@@ -103,7 +103,7 @@ export default function Story() {
 									<div>
 										<Badge
 											variant="outline"
-											className="border-primary/30 text-[9px] text-primary tracking-[0.18em]"
+											className="border-primary/30 text-[11px] text-primary tracking-[0.18em] sm:text-[11px]"
 										>
 											THE UNICORN STANDARD
 										</Badge>
@@ -167,7 +167,7 @@ export default function Story() {
 
 					<figcaption className="relative mt-6 flex items-center gap-3">
 						<span aria-hidden="true" className="h-px w-8 bg-primary/70" />
-						<span className="font-semibold text-[10px] text-primary uppercase tracking-[0.24em]">
+						<span className="font-semibold text-[11px] text-primary uppercase tracking-[0.24em]">
 							Founder &amp; Lead Instructor
 						</span>
 					</figcaption>

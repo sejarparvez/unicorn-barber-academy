@@ -9,7 +9,9 @@ const email = z
 const newPassword = z
 	.string()
 	.min(8, 'Password must be at least 8 characters.')
-	.max(128, 'Password must be 128 characters or fewer.');
+	.max(128, 'Password must be 128 characters or fewer.')
+	.regex(/[A-Za-z]/, 'Include at least one letter.')
+	.regex(/\d/, 'Include at least one number.');
 
 export const signInSchema = z.object({
 	email,

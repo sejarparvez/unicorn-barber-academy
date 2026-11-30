@@ -19,25 +19,53 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/format';
 import {
 	type AdminCertificate,
 	deleteCertificate,
 	setCertificateRevoked,
 } from '@/server/admin/certificates';
+import {
+	SortableHeader,
+	type SortColumn,
+	TablePagination,
+	TableToolbar,
+	useTableControls,
+} from '../table-controls';
 
-function formatDate(iso: string) {
-	return new Date(iso).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-	});
-}
+const COLUMNS: SortColumn<AdminCertificate>[] = [
+	{
+		key: 'number',
+		label: 'Certificate no.',
+		value: (row) => row.certificateNo,
+	},
+	{ key: 'student', label: 'Student', value: (row) => row.studentName },
+	{
+		key: 'program',
+		label: 'Program & batch',
+		value: (row) => `${row.programTitle} ${row.batchName}`,
+	},
+	{ key: 'issued', label: 'Issued', value: (row) => row.issuedAt },
+	{ key: 'status', label: 'Status', value: (row) => (row.revokedAt ? 1 : 0) },
+];
 
 export function CertificatesTable({
 	certificates,
 }: {
 	certificates: AdminCertificate[];
 }) {
+	const controls = useTableControls(certificates, {
+		searchText: (certificate) => [
+			certificate.certificateNo,
+			certificate.studentName,
+			certificate.studentEmail,
+			certificate.admissionNo ?? '',
+			certificate.programTitle,
+		],
+		columns: COLUMNS,
+		initialSort: { key: 'issued', direction: 'desc' },
+	});
+
 	if (certificates.length === 0) {
 		return (
 			<div className="rounded-xl border border-dashed border-border/70 bg-muted/20 px-6 py-16 text-center">
@@ -50,25 +78,41 @@ export function CertificatesTable({
 	}
 
 	return (
-		<div className="overflow-x-auto rounded-xl border border-border/70">
-			<table className="w-full min-w-[900px] text-left text-sm">
-				<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
-					<tr>
-						<th className="px-4 py-3">Certificate no.</th>
-						<th className="px-4 py-3">Student</th>
-						<th className="px-4 py-3">Program &amp; batch</th>
-						<th className="px-4 py-3">Issued</th>
-						<th className="px-4 py-3">Status</th>
-						<th className="px-4 py-3 text-right">Actions</th>
-					</tr>
-				</thead>
-				<tbody className="divide-y divide-border/60">
-					{certificates.map((certificate) => (
-						<CertificateRow key={certificate.id} certificate={certificate} />
-					))}
-				</tbody>
-			</table>
-		</div>
+		<>
+			<TableToolbar
+				query={controls.query}
+				onQueryChange={controls.updateQuery}
+				count={controls.total}
+				placeholder="Search certificates"
+			/>
+			<div className="overflow-x-auto rounded-xl border border-border/70">
+				<table className="admin-table w-full min-w-[900px] text-left text-sm">
+					<thead className="border-border/60 border-b bg-muted/40 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
+						<tr>
+							{COLUMNS.map((column) => (
+								<SortableHeader
+									key={column.key}
+									column={column}
+									sort={controls.sort}
+									onSort={controls.toggleSort}
+								/>
+							))}
+							<th className="px-4 py-3 text-right">Actions</th>
+						</tr>
+					</thead>
+					<tbody className="divide-y divide-border/60">
+						{controls.visible.map((certificate) => (
+							<CertificateRow key={certificate.id} certificate={certificate} />
+						))}
+					</tbody>
+				</table>
+			</div>
+			<TablePagination
+				page={controls.page}
+				pageCount={controls.pageCount}
+				onPageChange={controls.setPage}
+			/>
+		</>
 	);
 }
 
@@ -76,6 +120,7 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 	const router = useRouter();
 	const [isPending, setIsPending] = useState(false);
 	const [confirmOpen, setConfirmOpen] = useState(false);
+	const [revokeOpen, setRevokeOpen] = useState(false);
 
 	const isRevoked = certificate.revokedAt !== null;
 
@@ -120,7 +165,7 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 
 	return (
 		<tr className="align-top transition-colors hover:bg-muted/30">
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Certificate no.">
 				<Link
 					to="/verify"
 					search={{ no: certificate.certificateNo }}
@@ -134,7 +179,7 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 					/>
 				</Link>
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Student">
 				<div className="flex flex-col gap-0.5">
 					<span className="font-medium text-foreground">
 						{certificate.studentName}
@@ -144,7 +189,7 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 					</span>
 				</div>
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Program & batch">
 				<div className="flex flex-col gap-0.5">
 					<span className="font-medium text-foreground">
 						{certificate.programTitle}
@@ -154,13 +199,16 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 					</span>
 				</div>
 			</td>
-			<td className="px-4 py-4 text-muted-foreground text-xs">
+			<td
+				className="px-4 py-4 text-muted-foreground text-xs"
+				data-label="Issued"
+			>
 				{formatDate(certificate.issuedAt)}
 				{certificate.issuedByName ? (
 					<span className="block">by {certificate.issuedByName}</span>
 				) : null}
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Status">
 				{isRevoked ? (
 					<Badge
 						variant="outline"
@@ -174,13 +222,13 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 					</Badge>
 				)}
 			</td>
-			<td className="px-4 py-4">
+			<td className="px-4 py-4" data-label="Actions">
 				<div className="flex items-center justify-end gap-1">
 					<Button
 						variant="outline"
 						size="sm"
 						disabled={isPending}
-						onClick={() => void toggleRevoked()}
+						onClick={() => setRevokeOpen(true)}
 					>
 						{isRevoked ? (
 							<IconRosetteDiscountCheck stroke={1.75} />
@@ -189,6 +237,37 @@ function CertificateRow({ certificate }: { certificate: AdminCertificate }) {
 						)}
 						{isRevoked ? 'Reinstate' : 'Revoke'}
 					</Button>
+
+					<AlertDialog open={revokeOpen} onOpenChange={setRevokeOpen}>
+						<AlertDialogContent>
+							<AlertDialogHeader>
+								<AlertDialogTitle>
+									{isRevoked ? 'Reinstate' : 'Revoke'}{' '}
+									{certificate.certificateNo}?
+								</AlertDialogTitle>
+								<AlertDialogDescription>
+									{isRevoked
+										? 'This certificate will report as valid again on the public verification page.'
+										: `The public verification page will immediately report ${certificate.certificateNo} as revoked. This can be reversed later.`}
+								</AlertDialogDescription>
+							</AlertDialogHeader>
+							<AlertDialogFooter>
+								<AlertDialogCancel disabled={isPending}>
+									Cancel
+								</AlertDialogCancel>
+								<AlertDialogAction
+									onClick={(event) => {
+										event.preventDefault();
+										setRevokeOpen(false);
+										void toggleRevoked();
+									}}
+									disabled={isPending}
+								>
+									{isRevoked ? 'Reinstate certificate' : 'Revoke certificate'}
+								</AlertDialogAction>
+							</AlertDialogFooter>
+						</AlertDialogContent>
+					</AlertDialog>
 
 					<AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
 						<Button

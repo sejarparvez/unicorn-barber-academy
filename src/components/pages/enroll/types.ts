@@ -1,3 +1,5 @@
+import { formatDate } from '@/lib/format';
+
 export type EnrollmentStatus =
 	| 'applied'
 	| 'waitlisted'
@@ -20,9 +22,5 @@ export const ENROLLMENT_STATUS_META: Record<
 };
 
 export function formatBatchDate(value: string) {
-	return new Date(value).toLocaleDateString('en-US', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-	});
+	return formatDate(value);
 }

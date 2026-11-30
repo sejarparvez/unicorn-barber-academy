@@ -27,6 +27,7 @@ export default function UserDropDown() {
 					buttonVariants({
 						variant: 'default', // default for mobile
 					}),
+					'h-11 md:h-9', // 44px tap target on phones
 					'md:border-border md:bg-background md:text-foreground md:shadow-xs md:hover:bg-muted md:hover:text-foreground md:aria-expanded:bg-muted md:aria-expanded:text-foreground md:dark:border-input md:dark:bg-input/30 md:dark:hover:bg-input/50', // overrides for desktop (default variant styles)
 				)}
 			>
@@ -43,7 +44,7 @@ export default function UserDropDown() {
 					render={
 						<Avatar
 							aria-label={`Account menu for ${session.user.name || 'user'}`}
-							className="h-9 w-9 cursor-pointer border-2 border-primary/20 hover:border-primary/40 transition-all ring-offset-background hover:ring-2 hover:ring-primary/20 hover:ring-offset-2"
+							className="h-11 w-11 cursor-pointer border-2 border-primary/20 transition-all hover:border-primary/40 hover:ring-2 hover:ring-primary/20 hover:ring-offset-2 ring-offset-background md:h-9 md:w-9"
 						/>
 					}
 				>
@@ -55,7 +56,11 @@ export default function UserDropDown() {
 						{getInitials(session.user.name)}
 					</AvatarFallback>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent className="w-64" align="end" sideOffset={8}>
+				<DropdownMenuContent
+					className="w-64 max-w-[calc(100vw-2rem)]"
+					align="end"
+					sideOffset={8}
+				>
 					{/* User Info Header */}
 					<DropdownMenuGroup>
 						<DropdownMenuLabel className="font-normal pb-3">

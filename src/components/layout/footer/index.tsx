@@ -1,4 +1,5 @@
 import {
+	IconArrowUpRight,
 	IconBrandFacebook,
 	IconBrandInstagram,
 	IconBrandTiktok,
@@ -14,7 +15,6 @@ import { Image } from '@unpic/react';
 import { type ReactNode, useMemo } from 'react';
 import logo from '@/assets/logo/logo.png';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { SITE } from '@/lib/site';
 
@@ -66,7 +66,7 @@ export default function Footer() {
 				loading="lazy"
 			/>
 
-			<div className="relative mx-w-8xl px-4 sm:px-6 py-16 lg:px-16 items-center">
+			<div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-16">
 				<div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1px_1fr_1px_1fr_1px_1fr]">
 					{/* Brand column */}
 					<div>
@@ -100,38 +100,20 @@ export default function Footer() {
 							Hands-on training, taught by working professionals.
 						</p>
 
-						{/* Enrollment updates — WhatsApp-first capture, no backend yet */}
+						{/* Direct admissions chat — honest CTA instead of a form that discarded the number */}
 						<div className="mt-6 max-w-xs">
 							<p className="text-[11px] font-medium tracking-[0.18em] text-secondary-foreground/80 uppercase">
 								Cohort announcements
 							</p>
-							<form
-								className="mt-3 flex gap-2"
-								onSubmit={(event) => {
-									event.preventDefault();
-									window.open(
-										`https://wa.me/${SITE.contact.whatsapp}`,
-										'_blank',
-										'noopener,noreferrer',
-									);
-								}}
+							<a
+								href={`https://wa.me/${SITE.contact.whatsapp}`}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-primary/40 px-4 text-[11px] font-semibold tracking-[0.14em] text-primary uppercase transition-colors hover:bg-primary hover:text-primary-foreground"
 							>
-								<Input
-									type="tel"
-									inputMode="tel"
-									required
-									placeholder="WhatsApp number"
-									aria-label="WhatsApp number for cohort announcements"
-									className="h-10 rounded-none border-border bg-background/60 text-sm"
-								/>
-								<Button
-									type="submit"
-									variant="outline"
-									className="h-10 shrink-0 rounded-none border-primary/40 px-4 text-[11px] font-semibold tracking-[0.14em] text-primary hover:bg-primary hover:text-primary-foreground"
-								>
-									JOIN
-								</Button>
-							</form>
+								Chat with admissions on WhatsApp
+								<IconArrowUpRight className="size-3.5" aria-hidden="true" />
+							</a>
 						</div>
 
 						<div className="mt-6 flex items-center gap-4">
@@ -304,6 +286,7 @@ function SocialIcon({
 	return (
 		<Button
 			size="icon"
+			className="size-11 md:size-9"
 			nativeButton={false}
 			render={
 				// biome-ignore lint/a11y/useAnchorContent: this is fine

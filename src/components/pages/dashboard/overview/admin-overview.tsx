@@ -146,21 +146,26 @@ export function AdminOverviewView({ data }: { data: AdminOverview }) {
 						) : (
 							<ul className="divide-y divide-border/60">
 								{recentEnquiries.map((enquiry) => (
-									<li key={enquiry.id} className="flex flex-col gap-1 py-3">
-										<div className="flex items-center justify-between gap-3">
-											<span className="truncate font-medium text-sm">
-												{enquiry.name}
+									<li key={enquiry.id} className="py-3">
+										<Link
+											to="/dashboard/enquiries"
+											className="flex flex-col gap-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+										>
+											<div className="flex items-center justify-between gap-3">
+												<span className="truncate font-medium text-sm">
+													{enquiry.name}
+												</span>
+												<span className="shrink-0 text-muted-foreground text-[11px]">
+													{formatBatchDate(enquiry.createdAt)}
+												</span>
+											</div>
+											<span className="text-muted-foreground text-xs">
+												{enquiry.interestLabel}
 											</span>
-											<span className="shrink-0 text-muted-foreground text-[11px]">
-												{formatBatchDate(enquiry.createdAt)}
+											<span className="line-clamp-2 text-muted-foreground text-xs">
+												{enquiry.message}
 											</span>
-										</div>
-										<span className="text-muted-foreground text-xs">
-											{enquiry.interestLabel}
-										</span>
-										<span className="line-clamp-2 text-muted-foreground text-xs">
-											{enquiry.message}
-										</span>
+										</Link>
 									</li>
 								))}
 							</ul>

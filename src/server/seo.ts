@@ -206,12 +206,16 @@ Sitemap: ${absoluteUrl('/sitemap.xml')}
 
 /* --------------------------------- RSS ---------------------------------- */
 
-function toRfc822(iso: string | null): string {
-	return new Date(iso ?? Date.now()).toUTCString();
+function toRfc822(iso: string): string {
+	return new Date(iso).toUTCString();
 }
 
 export function renderRssFeed(content: SeoContent): string {
 	const items = content.posts
+		.filter(
+			(post): post is SeoPost & { publishedAt: string } =>
+				post.publishedAt !== null,
+		)
 		.map((post) => {
 			const url = absoluteUrl(`/blog/${post.slug}`);
 			return `    <item>
