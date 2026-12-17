@@ -66,7 +66,7 @@ export default function Footer() {
 				loading="lazy"
 			/>
 
-			<div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-16">
+			<div className="container relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-10">
 				<div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1px_1fr_1px_1fr_1px_1fr]">
 					{/* Brand column */}
 					<div>
@@ -218,7 +218,7 @@ export default function Footer() {
 
 			{/* Bottom bar */}
 			<div className="relative border-t border-primary/15">
-				<div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-secondary-foreground/80 sm:flex-row lg:px-10">
+				<div className="container mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-secondary-foreground/80 sm:flex-row sm:px-6 lg:px-10">
 					<p>
 						&copy;{' '}
 						<span suppressHydrationWarning>{new Date().getFullYear()}</span>{' '}

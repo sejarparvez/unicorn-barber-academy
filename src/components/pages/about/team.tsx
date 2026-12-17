@@ -43,14 +43,14 @@ export default function Team() {
 	return (
 		<section
 			aria-labelledby="team-heading"
-			className="relative overflow-hidden border-b border-border/60 bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden border-b border-border/60 bg-background py-14 sm:py-20 lg:py-24"
 		>
 			<div
 				aria-hidden="true"
 				className="pointer-events-none absolute top-0 left-1/2 size-[32rem] -translate-x-1/2 rounded-full bg-primary/5 blur-[130px]"
 			/>
 
-			<div className="relative mx-auto max-w-7xl">
+			<div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
 				<div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
 					<SectionHeading
 						id="team-heading"

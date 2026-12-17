@@ -5,7 +5,7 @@ export default function PendingPage() {
 	return (
 		<output
 			aria-label="Loading page"
-			className="mx-auto block w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20"
+			className="container mx-auto block w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-10"
 		>
 			<span className="sr-only">Loading…</span>
 			<div className="flex flex-col items-center gap-4 text-center">

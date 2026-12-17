@@ -44,7 +44,7 @@ export default function InstructorsApproach() {
 	return (
 		<section
 			aria-labelledby="approach-heading"
-			className="relative overflow-hidden border-border border-b bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden border-border border-b bg-background py-14 sm:py-20 lg:py-24"
 		>
 			<div
 				aria-hidden="true"
@@ -55,7 +55,7 @@ export default function InstructorsApproach() {
 				className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-20 [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_70%)]"
 			/>
 
-			<div className="relative mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+			<div className="container relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20 lg:px-10">
 				<div className="lg:sticky lg:top-24 lg:self-start">
 					<SectionHeading
 						id="approach-heading"

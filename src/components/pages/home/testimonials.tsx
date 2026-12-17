@@ -90,14 +90,14 @@ export default function Testimonials() {
 	return (
 		<section
 			aria-labelledby="testimonials-heading"
-			className="relative overflow-hidden bg-background px-4 py-14 sm:py-20 lg:py-24 lg:px-10"
+			className="relative overflow-hidden bg-background py-14 sm:py-20 lg:py-24"
 		>
 			<div
 				aria-hidden="true"
 				className="pointer-events-none absolute top-0 left-1/2 size-120 -translate-x-1/2 rounded-full bg-primary/5 blur-[120px]"
 			/>
 
-			<div className="relative mx-auto max-w-7xl">
+			<div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
 				<SectionHeading
 					id="testimonials-heading"
 					align="center"

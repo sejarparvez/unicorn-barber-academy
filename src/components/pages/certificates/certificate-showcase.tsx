@@ -99,7 +99,7 @@ function PrintableCertificate({
 
 export function CertificateShowcase() {
 	return (
-		<main className="min-h-svh bg-white px-4 py-10 sm:px-6 lg:px-10">
+		<main className="container mx-auto min-h-svh max-w-7xl bg-white px-4 py-10 sm:px-6 lg:px-10">
 			<div className="mx-auto flex max-w-[1200px] flex-col items-center gap-10">
 				<h1 className="font-serif text-2xl font-semibold tracking-[0.18em] text-foreground">
 					{SAMPLE_CERTIFICATE.certificateNo}

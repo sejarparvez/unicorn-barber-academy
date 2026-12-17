@@ -90,7 +90,7 @@ export function LegalPage({
 					<div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-[0.12] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
 				</div>
 
-				<div className="mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 lg:px-10 lg:pt-16 lg:pb-14">
+				<div className="container mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 lg:px-10 lg:pt-16 lg:pb-14">
 					<nav
 						aria-label="Breadcrumb"
 						className="flex items-center gap-2 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.22em]"
@@ -153,7 +153,7 @@ export function LegalPage({
 			</section>
 
 			{/* ── Body ─────────────────────────────────────────────────────── */}
-			<div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
+			<div className="container mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
 				<div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
 					<div className="min-w-0">
 						<MobileToc sections={sections} active={activeSection} />

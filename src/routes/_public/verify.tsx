@@ -81,7 +81,7 @@ function RouteComponent() {
 	}
 
 	return (
-		<div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-16">
+		<div className="container mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-16 sm:px-6 lg:px-10">
 			<div className="flex flex-col items-center gap-3 text-center">
 				<span className="flex size-12 items-center justify-center rounded-full border border-primary/25 bg-primary/[0.06] text-primary">
 					<IconShieldCheck className="size-6" stroke={1.6} aria-hidden="true" />

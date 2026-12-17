@@ -51,8 +51,8 @@ function RouteComponent() {
 	const data = Route.useLoaderData();
 
 	return (
-		<main className="relative overflow-hidden bg-background px-4 py-10 sm:px-6 sm:py-16 lg:px-10">
-			<div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+		<main className="relative overflow-hidden bg-background py-10 sm:py-16">
+			<div className="container mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 sm:px-6 lg:px-10">
 				<header className="flex flex-col gap-2">
 					<p className="font-semibold text-[11px] text-primary uppercase tracking-[0.22em]">
 						Admissions

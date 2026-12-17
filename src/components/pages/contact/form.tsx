@@ -54,9 +54,9 @@ export default function ContactFormSection({
 	return (
 		<section
 			aria-labelledby="contact-form-heading"
-			className="section-light relative bg-background px-4 py-16 sm:px-6 lg:px-10 lg:py-20"
+			className="section-light relative bg-background py-16 lg:py-20"
 		>
-			<div className="mx-auto max-w-7xl">
+			<div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
 				<SectionHeading
 					id="contact-form-heading"
 					as="h1"

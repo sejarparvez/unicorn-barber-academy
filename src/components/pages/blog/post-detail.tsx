@@ -72,7 +72,7 @@ export function PostDetailPage({
 						className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-[0.08] bg-size-[64px_64px] mask-[radial-gradient(ellipse_at_top,black_5%,transparent_65%)]"
 					/>
 
-					<div className="relative mx-auto max-w-4xl px-4 pt-12 pb-10 sm:px-6 lg:pt-16">
+					<div className="container relative mx-auto max-w-4xl px-4 pt-12 pb-10 sm:px-6 lg:px-10 lg:pt-16">
 						<nav
 							aria-label="Breadcrumb"
 							className="flex flex-wrap items-center gap-2 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.22em]"
@@ -153,7 +153,7 @@ export function PostDetailPage({
 				</header>
 
 				{post.coverImage ? (
-					<div className="mx-auto max-w-4xl px-4 pt-10 sm:px-6">
+					<div className="container mx-auto max-w-4xl px-4 pt-10 sm:px-6 lg:px-10">
 						<figure>
 							<img
 								src={post.coverImage}
@@ -169,7 +169,7 @@ export function PostDetailPage({
 					</div>
 				) : null}
 
-				<div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-10 lg:py-14">
+				<div className="container mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-10 lg:py-14">
 					<div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10">
 						<div className="mx-auto w-full max-w-3xl lg:mx-0">
 							<div className="lg:hidden">
@@ -252,7 +252,7 @@ export function PostDetailPage({
 					aria-labelledby="related-heading"
 					className="border-border/60 border-t bg-muted/20"
 				>
-					<div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-10 lg:py-16">
+					<div className="container mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-10 lg:py-16">
 						<h2
 							id="related-heading"
 							className="font-semibold text-[11px] text-primary uppercase tracking-[0.3em]"

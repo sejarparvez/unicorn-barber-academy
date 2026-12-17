@@ -50,14 +50,14 @@ export default function Timeline() {
 	return (
 		<section
 			aria-labelledby="timeline-heading"
-			className="section-light relative overflow-hidden border-b border-border bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
+			className="section-light relative overflow-hidden border-b border-border bg-background py-14 sm:py-20 lg:py-24"
 		>
 			<div
 				aria-hidden="true"
 				className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-40 bg-size-[56px_56px] mask-[radial-gradient(ellipse_at_center,black_15%,transparent_75%)]"
 			/>
 
-			<div className="relative mx-auto max-w-7xl">
+			<div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
 				<SectionHeading
 					id="timeline-heading"
 					align="center"

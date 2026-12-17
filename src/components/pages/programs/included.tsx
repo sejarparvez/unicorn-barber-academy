@@ -41,7 +41,7 @@ export default function ProgramsIncluded() {
 	return (
 		<section
 			aria-labelledby="programs-included-heading"
-			className="relative overflow-hidden bg-background px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden bg-background py-14 sm:py-20 lg:py-24"
 		>
 			<div
 				aria-hidden="true"
@@ -52,7 +52,7 @@ export default function ProgramsIncluded() {
 				className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-30 [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_15%,transparent_70%)]"
 			/>
 
-			<div className="relative mx-auto max-w-7xl">
+			<div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
 				<SectionHeading
 					id="programs-included-heading"
 					align="center"

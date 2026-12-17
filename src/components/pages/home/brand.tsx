@@ -6,10 +6,10 @@ export default function Brand() {
 	const shouldReduceMotion = useReducedMotion();
 	return (
 		<section
-			className="relative overflow-hidden bg-background px-6 py-14 lg:px-10 lg:py-16"
+			className="relative overflow-hidden bg-background py-14 lg:py-16"
 			aria-label="Unicorn Barber Training Academy"
 		>
-			<div className="mx-auto max-w-4xl text-center">
+			<div className="container mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-10">
 				<motion.div
 					initial={shouldReduceMotion ? {} : { scale: 0.96 }}
 					whileInView={{ scale: 1 }}

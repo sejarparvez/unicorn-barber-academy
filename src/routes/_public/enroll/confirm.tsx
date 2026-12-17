@@ -53,7 +53,7 @@ function ConfirmationPage() {
 
 	return (
 		<main className="bg-background">
-			<div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-14 sm:px-6 lg:py-20">
+			<div className="container mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-14 sm:px-6 lg:px-10 lg:py-20">
 				<div className="flex flex-col items-center text-center">
 					<span
 						aria-hidden="true"

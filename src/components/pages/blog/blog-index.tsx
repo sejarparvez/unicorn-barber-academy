@@ -71,7 +71,7 @@ export function BlogIndex({
 					className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-[0.08] bg-size-[64px_64px] mask-[radial-gradient(ellipse_at_top,black_5%,transparent_65%)]"
 				/>
 
-				<div className="relative mx-auto max-w-7xl px-4 pt-12 pb-14 sm:px-6 lg:px-10 lg:pt-16">
+				<div className="container relative mx-auto max-w-7xl px-4 pt-12 pb-14 sm:px-6 lg:px-10 lg:pt-16">
 					<nav
 						aria-label="Breadcrumb"
 						className="flex items-center gap-2 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.22em]"
@@ -102,7 +102,7 @@ export function BlogIndex({
 
 			<section
 				aria-label="Blog posts"
-				className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-10 lg:py-16"
+				className="container mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-10 lg:py-16"
 			>
 				<search>
 					<form

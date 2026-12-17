@@ -134,7 +134,7 @@ export default function Hero() {
 				}}
 			/>
 
-			<div className="relative mx-auto grid max-w-350 grid-cols-1 lg:grid-cols-[1fr_auto_1fr]">
+			<div className="container relative mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-[1fr_auto_1fr]">
 				{/* Brand banner — mobile only (using unpic Image component with banner asset) */}
 				<div className="order-1 flex items-center justify-center bg-[#0d0d0f] pt-6 pb-5 lg:hidden">
 					<Image
@@ -149,7 +149,7 @@ export default function Hero() {
 				</div>
 
 				{/* Content column */}
-				<div className="order-2 flex flex-col justify-center px-5 pt-10 pb-20 sm:px-10 lg:order-0 lg:min-h-[88vh] lg:px-14 lg:py-0">
+				<div className="order-2 flex flex-col justify-center px-4 pt-10 pb-20 sm:px-6 lg:order-0 lg:min-h-[88vh] lg:px-10 lg:py-0">
 					<p className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 flex min-w-0 items-center gap-3 font-mono text-xs leading-relaxed tracking-[0.16em] text-primary sm:tracking-[0.28em]">
 						<span
 							aria-hidden="true"

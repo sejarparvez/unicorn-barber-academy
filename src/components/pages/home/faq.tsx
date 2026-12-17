@@ -18,14 +18,14 @@ export default function Faq() {
 	return (
 		<section
 			aria-labelledby="faq-heading"
-			className="section-light relative overflow-hidden bg-background px-4 py-14 sm:py-20 lg:py-24 lg:px-10"
+			className="section-light relative overflow-hidden bg-background py-14 sm:py-20 lg:py-24"
 		>
 			<div
 				aria-hidden="true"
 				className="pointer-events-none absolute bottom-0 left-0 size-96 rounded-full bg-primary/5 blur-[120px]"
 			/>
 
-			<div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+			<div className="container relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:px-10">
 				<div>
 					<SectionHeading
 						id="faq-heading"

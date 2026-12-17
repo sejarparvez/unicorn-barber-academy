@@ -43,7 +43,7 @@ export default function AboutHero() {
 				<div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-[0.1] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_at_top,black_5%,transparent_65%)]" />
 			</div>
 
-			<div className="mx-auto max-w-4xl px-4 pt-12 pb-16 text-center sm:px-6 lg:pt-16 lg:pb-20">
+			<div className="container mx-auto max-w-4xl px-4 pt-12 pb-16 text-center sm:px-6 lg:px-10 lg:pt-16 lg:pb-20">
 				<nav
 					aria-label="Breadcrumb"
 					className="flex items-center justify-center gap-2 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.22em]"

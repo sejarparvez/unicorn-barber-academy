@@ -8,9 +8,9 @@ export default function Cta() {
 	return (
 		<section
 			aria-labelledby="cta-heading"
-			className="relative overflow-hidden bg-background px-4 py-16 lg:px-10 lg:py-20"
+			className="container relative mx-auto max-w-7xl overflow-hidden bg-background px-4 py-16 sm:px-6 lg:px-10 lg:py-20"
 		>
-			<div className="relative mx-auto max-w-7xl overflow-hidden rounded-2xl border border-primary/25 bg-card px-6 py-7 sm:px-8 lg:px-10">
+			<div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-card px-6 py-7 sm:px-8 lg:px-10">
 				{/* Warm gold haze + faint blueprint grid */}
 				<div
 					aria-hidden="true"

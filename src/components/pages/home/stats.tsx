@@ -28,14 +28,14 @@ export default function Stats() {
 	return (
 		<section
 			aria-labelledby="stats-heading"
-			className="section-light relative overflow-hidden border-border border-t bg-background px-4 py-20 sm:px-6 lg:px-10 lg:py-24"
+			className="section-light relative overflow-hidden border-border border-t bg-background py-20 lg:py-24"
 		>
 			<div
 				aria-hidden="true"
 				className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-40 [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]"
 			/>
 
-			<div className="relative mx-auto max-w-7xl">
+			<div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
 				<SectionHeading
 					id="stats-heading"
 					align="center"

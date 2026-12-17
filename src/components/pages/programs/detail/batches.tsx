@@ -22,9 +22,9 @@ export default function ProgramBatches({
 	return (
 		<section
 			aria-labelledby="program-batches-heading"
-			className="relative overflow-hidden border-y border-border/60 bg-muted/30 px-4 py-14 sm:py-20 lg:py-24 sm:px-6 lg:px-10"
+			className="relative overflow-hidden border-y border-border/60 bg-muted/30 py-14 sm:py-20 lg:py-24"
 		>
-			<div className="relative mx-auto max-w-7xl">
+			<div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
 				<SectionHeading
 					id="program-batches-heading"
 					eyebrow="Batches"
