@@ -1,11 +1,9 @@
 import {
-	IconArrowRight,
 	IconBriefcase,
 	IconClockHour4,
 	IconScissors,
 	IconUsers,
 } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
 import { SectionHeading } from './section-heading';
 
 const FEATURES = [
@@ -35,8 +33,6 @@ const FEATURES = [
 	},
 ];
 
-const INSTRUCTORS_LINK = { label: 'Meet the instructors', to: '/instructors' };
-
 export default function WhyUnicorn() {
 	return (
 		<section
@@ -56,17 +52,6 @@ export default function WhyUnicorn() {
 						}
 						description="A working academy, not a lecture hall. Everything here is designed to get you comfortable behind the chair — and hired."
 					/>
-
-					<Link
-						to={INSTRUCTORS_LINK.to}
-						className="group inline-flex shrink-0 items-center gap-1.5 font-semibold text-[11px] text-primary uppercase tracking-[0.16em] transition-colors hover:text-primary/80"
-					>
-						{INSTRUCTORS_LINK.label}
-						<IconArrowRight
-							className="size-3.5 transition-transform group-hover:translate-x-0.5"
-							stroke={1.75}
-						/>
-					</Link>
 				</div>
 
 				<div className="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border/60 sm:grid-cols-2 lg:grid-cols-4">

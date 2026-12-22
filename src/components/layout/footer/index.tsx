@@ -22,7 +22,6 @@ type FooterLink = { label: string; to: string };
 
 const ACADEMY: FooterLink[] = [
 	{ label: 'About Us', to: '/about' },
-	{ label: 'Instructors', to: '/instructors' },
 	{ label: 'Gallery', to: '/gallery' },
 	{ label: 'Contact', to: '/contact' },
 	{ label: 'Blog', to: '/blog' },

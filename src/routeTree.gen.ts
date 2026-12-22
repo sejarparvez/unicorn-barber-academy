@@ -21,7 +21,6 @@ import { Route as PublicAboutRouteImport } from './routes/_public/about'
 import { Route as PublicCertificateDesignRouteImport } from './routes/_public/certificate-design'
 import { Route as PublicContactRouteImport } from './routes/_public/contact'
 import { Route as PublicGalleryRouteImport } from './routes/_public/gallery'
-import { Route as PublicInstructorsRouteImport } from './routes/_public/instructors'
 import { Route as PublicPrivacyRouteImport } from './routes/_public/privacy'
 import { Route as PublicProgramsRouteRouteImport } from './routes/_public/programs/route'
 import { Route as PublicTermsRouteImport } from './routes/_public/terms'
@@ -125,11 +124,6 @@ const PublicContactRoute = PublicContactRouteImport.update({
 const PublicGalleryRoute = PublicGalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
-  getParentRoute: () => PublicRouteRoute,
-} as any)
-const PublicInstructorsRoute = PublicInstructorsRouteImport.update({
-  id: '/instructors',
-  path: '/instructors',
   getParentRoute: () => PublicRouteRoute,
 } as any)
 const PublicPrivacyRoute = PublicPrivacyRouteImport.update({
@@ -389,7 +383,6 @@ export interface FileRoutesByFullPath {
   '/certificate-design': typeof PublicCertificateDesignRoute
   '/contact': typeof PublicContactRoute
   '/gallery': typeof PublicGalleryRoute
-  '/instructors': typeof PublicInstructorsRoute
   '/privacy': typeof PublicPrivacyRoute
   '/terms': typeof PublicTermsRoute
   '/verify': typeof PublicVerifyRoute
@@ -445,7 +438,6 @@ export interface FileRoutesByTo {
   '/certificate-design': typeof PublicCertificateDesignRoute
   '/contact': typeof PublicContactRoute
   '/gallery': typeof PublicGalleryRoute
-  '/instructors': typeof PublicInstructorsRoute
   '/privacy': typeof PublicPrivacyRoute
   '/terms': typeof PublicTermsRoute
   '/verify': typeof PublicVerifyRoute
@@ -505,7 +497,6 @@ export interface FileRoutesById {
   '/_public/certificate-design': typeof PublicCertificateDesignRoute
   '/_public/contact': typeof PublicContactRoute
   '/_public/gallery': typeof PublicGalleryRoute
-  '/_public/instructors': typeof PublicInstructorsRoute
   '/_public/privacy': typeof PublicPrivacyRoute
   '/_public/terms': typeof PublicTermsRoute
   '/_public/verify': typeof PublicVerifyRoute
@@ -566,7 +557,6 @@ export interface FileRouteTypes {
     | '/certificate-design'
     | '/contact'
     | '/gallery'
-    | '/instructors'
     | '/privacy'
     | '/terms'
     | '/verify'
@@ -622,7 +612,6 @@ export interface FileRouteTypes {
     | '/certificate-design'
     | '/contact'
     | '/gallery'
-    | '/instructors'
     | '/privacy'
     | '/terms'
     | '/verify'
@@ -681,7 +670,6 @@ export interface FileRouteTypes {
     | '/_public/certificate-design'
     | '/_public/contact'
     | '/_public/gallery'
-    | '/_public/instructors'
     | '/_public/privacy'
     | '/_public/terms'
     | '/_public/verify'
@@ -823,13 +811,6 @@ declare module '@tanstack/react-router' {
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof PublicGalleryRouteImport
-      parentRoute: typeof PublicRouteRoute
-    }
-    '/_public/instructors': {
-      id: '/_public/instructors'
-      path: '/instructors'
-      fullPath: '/instructors'
-      preLoaderRoute: typeof PublicInstructorsRouteImport
       parentRoute: typeof PublicRouteRoute
     }
     '/_public/privacy': {
@@ -1170,7 +1151,6 @@ interface PublicRouteRouteChildren {
   PublicCertificateDesignRoute: typeof PublicCertificateDesignRoute
   PublicContactRoute: typeof PublicContactRoute
   PublicGalleryRoute: typeof PublicGalleryRoute
-  PublicInstructorsRoute: typeof PublicInstructorsRoute
   PublicPrivacyRoute: typeof PublicPrivacyRoute
   PublicTermsRoute: typeof PublicTermsRoute
   PublicVerifyRoute: typeof PublicVerifyRoute
@@ -1193,7 +1173,6 @@ const PublicRouteRouteChildren: PublicRouteRouteChildren = {
   PublicCertificateDesignRoute: PublicCertificateDesignRoute,
   PublicContactRoute: PublicContactRoute,
   PublicGalleryRoute: PublicGalleryRoute,
-  PublicInstructorsRoute: PublicInstructorsRoute,
   PublicPrivacyRoute: PublicPrivacyRoute,
   PublicTermsRoute: PublicTermsRoute,
   PublicVerifyRoute: PublicVerifyRoute,

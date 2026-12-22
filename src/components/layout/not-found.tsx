@@ -11,7 +11,6 @@ const PROGRAMS: Destination = { label: 'Explore Programs', to: '/programs' };
 
 const QUICK_LINKS: Destination[] = [
 	{ label: 'Programs', to: '/programs' },
-	{ label: 'Instructors', to: '/instructors' },
 	{ label: 'About', to: '/about' },
 	{ label: 'Contact', to: '/contact' },
 ];

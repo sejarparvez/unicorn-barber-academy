@@ -1,5 +1,4 @@
-import { IconArrowRight, IconSchool, IconScissors } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
+import { IconSchool, IconScissors } from '@tabler/icons-react';
 import { SectionHeading } from '@/components/pages/home/section-heading';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -34,11 +33,6 @@ const FACULTY = [
 	},
 ];
 
-const INSTRUCTORS_LINK: { label: string; to: string } = {
-	label: 'Meet all instructors',
-	to: '/instructors',
-};
-
 export default function Team() {
 	return (
 		<section
@@ -63,17 +57,6 @@ export default function Team() {
 						}
 						description="Each teaching area is led by working professionals, bringing current salon practice into every class."
 					/>
-
-					<Link
-						to={INSTRUCTORS_LINK.to}
-						className="group inline-flex shrink-0 items-center gap-1.5 font-semibold text-[11px] text-primary uppercase tracking-[0.16em] transition-colors hover:text-primary/80"
-					>
-						{INSTRUCTORS_LINK.label}
-						<IconArrowRight
-							className="size-3.5 transition-transform group-hover:translate-x-0.5"
-							stroke={1.75}
-						/>
-					</Link>
 				</div>
 
 				<div className="mt-14 grid gap-4 md:grid-cols-3">

@@ -101,7 +101,6 @@ const STATIC_PAGES: SitemapEntry[] = [
 	{ path: '/blog', changeFrequency: 'weekly', priority: 0.8 },
 	{ path: '/about', changeFrequency: 'monthly', priority: 0.7 },
 	{ path: '/contact', changeFrequency: 'monthly', priority: 0.7 },
-	{ path: '/instructors', changeFrequency: 'monthly', priority: 0.6 },
 	{ path: '/gallery', changeFrequency: 'weekly', priority: 0.6 },
 	{ path: '/verify', changeFrequency: 'monthly', priority: 0.5 },
 	{ path: '/terms', changeFrequency: 'yearly', priority: 0.3 },
@@ -292,7 +291,6 @@ ${programLines}
 
 - [Home](${absoluteUrl('/')}): Overview of the academy, programs, outcomes and admissions.
 - [About](${absoluteUrl('/about')}): How the academy started and how training works.
-- [Instructors](${absoluteUrl('/instructors')}): Working barbers, colourists and makeup artists who teach.
 - [Gallery](${absoluteUrl('/gallery')}): Student work and live floor practice.
 - [Contact](${absoluteUrl('/contact')}): Admissions phone, WhatsApp, email and address.
 - [Verify a certificate](${absoluteUrl('/verify')}): Check a certificate number.
