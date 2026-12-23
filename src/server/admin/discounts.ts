@@ -3,11 +3,10 @@ import { z } from 'zod';
 import { ensureAdmin } from '@/lib/auth.functions';
 import { db } from '@/lib/db';
 import { discountAmountFor, enrollmentBalance } from '@/lib/pricing';
-import { SITE } from '@/lib/site';
 import { logAudit } from '@/server/audit';
-import { escapeHtml, sendMail } from '@/server/mail';
 import { toDomainError } from '../errors';
 import { withTransactionRetry } from '../unique-retry';
+import { assertMutable, notifyDiscountChange } from './discounts-helpers';
 
 export type DiscountGrantView = {
 	id: string;
@@ -20,8 +19,6 @@ export type DiscountGrantView = {
 	superseded: boolean;
 	revoked: boolean;
 };
-
-const mutableStatuses = ['applied', 'waitlisted', 'active'] as const;
 
 type DiscountResult = {
 	grantId: string;
@@ -51,42 +48,6 @@ const revokeSchema = z.object({
 	enrollmentId: z.string().trim().min(1),
 	reason: z.string().trim().min(10, 'Give a reason of at least 10 characters.'),
 });
-
-type DbClient = Pick<typeof db, 'enrollment'>;
-
-async function assertMutable(enrollmentId: string, client: DbClient = db) {
-	const enrollment = await client.enrollment.findUnique({
-		where: { id: enrollmentId },
-		select: {
-			id: true,
-			status: true,
-			agreedPrice: true,
-			currentGrantId: true,
-			certificates: {
-				where: { isCurrent: true },
-				select: { id: true },
-			},
-			user: { select: { email: true, name: true } },
-		},
-	});
-
-	if (!enrollment) {
-		throw new Error('That enrolment no longer exists.');
-	}
-	if (
-		!mutableStatuses.includes(
-			enrollment.status as (typeof mutableStatuses)[number],
-		)
-	) {
-		throw new Error('Discounts cannot be changed for this application status.');
-	}
-	if (enrollment.certificates.length > 0) {
-		throw new Error(
-			'A certificate has already been issued for this enrolment.',
-		);
-	}
-	return enrollment;
-}
 
 export const getDiscountGrants = createServerFn({ method: 'GET' })
 	.validator((input: unknown) => enrollmentIdSchema.parse(input))
@@ -368,26 +329,3 @@ export const revokeDiscount = createServerFn({ method: 'POST' })
 
 		return { balance: result.balance };
 	});
-
-/** Best-effort notice when a discount changes an active student's balance. */
-export async function notifyDiscountChange(
-	email: string,
-	name: string,
-	action: 'granted' | 'revoked',
-	balance: number,
-): Promise<void> {
-	const sent = await sendMail({
-		to: email,
-		subject: `Your fee has been updated | ${SITE.name}`,
-		html: [
-			`<p>Hi ${escapeHtml(name)},</p>`,
-			`<p>A discount was ${action} on your enrolment. Your current balance is <strong>${balance}</strong> BDT.</p>`,
-			`<p><a href="${SITE.url}/dashboard/my-payments">View your payments</a></p>`,
-		].join(''),
-	});
-	if (!sent) {
-		console.error(
-			`[discounts] Could not notify ${email} about a ${action} discount.`,
-		);
-	}
-}

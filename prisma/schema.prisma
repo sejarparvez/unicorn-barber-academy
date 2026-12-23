@@ -587,3 +587,21 @@ model Post {
   @@index([category])
   @@map("post")
 }
+
+/// A photo shown on the public gallery page, managed from the admin dashboard.
+/// `position` controls display order; `hidden` unpublishes without deleting.
+model GalleryImage {
+  id        String   @id @default(cuid())
+  src       String
+  title     String
+  alt       String
+  width     Int
+  height    Int
+  position  Int      @default(0)
+  hidden    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hidden, position])
+  @@map("gallery_image")
+}

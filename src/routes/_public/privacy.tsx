@@ -141,7 +141,7 @@ function PrivacyPage() {
 						with your consent
 					</li>
 					<li>
-						With regulatory bodies where required by law, such as BTEB for NTVQF
+						With regulatory bodies where required by law, such as NSDA for NTVQF
 						registration
 					</li>
 					<li>

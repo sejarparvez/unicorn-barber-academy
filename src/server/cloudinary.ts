@@ -105,3 +105,36 @@ export const getPostImageUploadSignature = createServerFn({
 		uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
 	};
 });
+
+/**
+ * Signature for a gallery photo. Admins only — each upload gets a fresh public
+ * id under `gallery/` so replacing an image never overwrites another asset.
+ */
+export const getGalleryImageUploadSignature = createServerFn({
+	method: 'POST',
+}).handler(async (): Promise<AvatarUploadSignature> => {
+	await ensureAdmin();
+	rateLimit('gallery-image-signature', 20, 60_000);
+	const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
+
+	const timestamp = Math.floor(Date.now() / 1000);
+	const publicId = `gallery/${randomUUID()}`;
+	const allowedFormats = 'jpg,jpeg,png,webp,avif';
+
+	const signature = signUpload(apiSecret, {
+		allowed_formats: allowedFormats,
+		public_id: publicId,
+		timestamp: String(timestamp),
+	});
+
+	return {
+		cloudName,
+		apiKey,
+		timestamp,
+		expiresAt: timestamp + SIGNATURE_TTL_SECONDS,
+		publicId,
+		allowedFormats,
+		signature,
+		uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+	};
+});

@@ -77,6 +77,6 @@ export const SITE = {
 		hiringPartners: '60+',
 		cohortTimes: 2,
 		certification:
-			'Certificates are issued under the National Technical and Vocational Qualification Framework (NTVQF) and recognised by the Bangladesh Technical Education Board (BTEB).',
+			'Certificates are issued under the National Technical and Vocational Qualification Framework (NTVQF) and recognised by the National Skills Development Authority (NSDA).',
 	},
 } as const;

@@ -8,8 +8,8 @@ import {
 import { Link } from '@tanstack/react-router';
 import { Image } from '@unpic/react';
 import { Button } from '@/components/ui/button';
-import { GALLERY_IMAGES } from '@/data/gallery';
 import { SITE } from '@/lib/site';
+import type { GalleryImage } from './types';
 
 const VISIT_LINK: { label: string; to: string } = {
 	label: 'Book a campus visit',
@@ -32,12 +32,11 @@ const CONTACT_ITEMS = [
 	},
 ];
 
-const backdrop =
-	GALLERY_IMAGES.find(
-		(image) => image.id === 'photo-1585747860715-2ba37e788b70',
-	) ?? GALLERY_IMAGES[0];
-
-export default function GalleryCta() {
+export default function GalleryCta({
+	backdrop,
+}: {
+	backdrop: GalleryImage | null;
+}) {
 	return (
 		<section
 			aria-labelledby="gallery-cta-heading"
@@ -45,15 +44,17 @@ export default function GalleryCta() {
 		>
 			{/* One frame from the grid, dimmed into the background. */}
 			<div aria-hidden="true" className="pointer-events-none absolute inset-0">
-				<Image
-					src={backdrop.src}
-					alt=""
-					layout="constrained"
-					width={backdrop.width}
-					height={backdrop.height}
-					sizes="100vw"
-					className="h-full w-full object-cover opacity-20"
-				/>
+				{backdrop ? (
+					<Image
+						src={backdrop.src}
+						alt=""
+						layout="constrained"
+						width={backdrop.width}
+						height={backdrop.height}
+						sizes="100vw"
+						className="h-full w-full object-cover opacity-20"
+					/>
+				) : null}
 				<div className="absolute inset-0 bg-linear-to-r from-background via-background/92 to-background/70" />
 				<div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-[0.07] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
 			</div>

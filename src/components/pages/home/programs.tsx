@@ -14,9 +14,6 @@ import { SectionHeading } from './section-heading';
 const ALL_PROGRAMS = { label: 'View all programs', to: '/programs' };
 
 export default function Programs({ programs }: { programs: Program[] }) {
-	const featured = programs.filter((program) => program.featured);
-	const alsoOffered = programs.filter((program) => !program.featured);
-
 	return (
 		<section
 			aria-labelledby="programs-heading"
@@ -54,33 +51,8 @@ export default function Programs({ programs }: { programs: Program[] }) {
 				</div>
 
 				<div className="mt-14 grid gap-5 md:grid-cols-3">
-					{featured.map((program) => (
+					{programs.map((program) => (
 						<ProgramCard key={program.slug} program={program} />
-					))}
-				</div>
-
-				<div className="mt-5 grid gap-px overflow-hidden rounded-2xl border border-border/70 bg-border/60 md:grid-cols-3">
-					{alsoOffered.map((program) => (
-						<Link
-							key={program.slug}
-							to="/programs/$slug"
-							params={{ slug: program.slug }}
-							className="group flex items-start gap-4 bg-card/40 p-5 transition-colors hover:bg-primary/5"
-						>
-							<ProgramNumber position={program.position} size="sm" />
-							<span className="min-w-0">
-								<span className="flex items-center gap-1.5 font-medium text-foreground text-sm transition-colors group-hover:text-primary">
-									{program.title}
-									<IconArrowUpRight
-										className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100"
-										stroke={1.75}
-									/>
-								</span>
-								<span className="mt-1 block text-muted-foreground text-xs leading-relaxed">
-									{program.tagline}
-								</span>
-							</span>
-						</Link>
 					))}
 				</div>
 			</div>

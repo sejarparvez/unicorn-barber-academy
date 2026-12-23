@@ -194,8 +194,8 @@ function TermsPage() {
 				</p>
 				<p>
 					Certificates are issued under the National Technical and Vocational
-					Qualification Framework (NTVQF) and recognised by the Bangladesh
-					Technical Education Board (BTEB).
+					Qualification Framework (NTVQF) and recognised by the National Skills
+					Development Authority (NSDA).
 				</p>
 				<Callout>
 					Meeting the published requirements for your program is what earns the

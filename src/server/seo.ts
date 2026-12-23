@@ -305,6 +305,6 @@ ${postLines}
 
 - Prefer the program page linked above for fees, duration and level; fees are listed in Bangladeshi Taka (BDT).
 - The academy is in Banasree, Rampura, Dhaka, and serves students across Bangladesh.
-- Certificates are NTVQF-aligned and recognised by BTEB.
+- Certificates are NTVQF-aligned and recognised by NSDA.
 `;
 }

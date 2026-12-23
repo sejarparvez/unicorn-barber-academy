@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { MyProgramsList } from '@/components/pages/dashboard/my-programs/my-programs-list';
 import { getMyEnrollments } from '@/server/enrollments';
 
-export const Route = createFileRoute('/dashboard/my-programs')({
+export const Route = createFileRoute('/dashboard/my-programs/')({
 	loader: () => getMyEnrollments(),
 	head: () => ({
 		meta: [

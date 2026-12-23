@@ -1,17 +1,22 @@
 import { createFileRoute } from '@tanstack/react-router';
 import GalleryCta from '@/components/pages/gallery/cta';
 import GalleryGrid from '@/components/pages/gallery/grid';
-import { breadcrumbSchema, webPageSchema } from '@/lib/schema';
+import {
+	breadcrumbSchema,
+	imageGallerySchema,
+	webPageSchema,
+} from '@/lib/schema';
 import { pageSeo } from '@/lib/seo';
-import { getProgramOptions } from '@/server/programs';
+import { getGalleryImages } from '@/server/gallery';
 
 const TITLE = 'Craft Preview & Gallery | Unicorn Barber Academy, Dhaka';
 const DESCRIPTION =
-	'Browse a preview of the barbering, styling, colour and makeup work taught at Unicorn Barber Training Academy in Banasree, Dhaka. Preview imagery is sourced from Unsplash.';
+	'Browse barbering, styling, colour and makeup work from the floor at Unicorn Barber Training Academy in Banasree, Dhaka.';
 
 export const Route = createFileRoute('/_public/gallery')({
-	loader: () => getProgramOptions(),
-	head: () => {
+	loader: () => getGalleryImages(),
+	head: ({ loaderData }) => {
+		const images = loaderData ?? [];
 		const breadcrumb = breadcrumbSchema([
 			{ name: 'Home', path: '/' },
 			{ name: 'Gallery', path: '/gallery' },
@@ -22,7 +27,7 @@ export const Route = createFileRoute('/_public/gallery')({
 			path: '/gallery',
 			keywords: [
 				'barbering gallery Dhaka',
-				'styling and makeup preview',
+				'styling and makeup gallery',
 				'crafts taught at Unicorn Academy',
 			],
 			jsonLd: [
@@ -33,6 +38,7 @@ export const Route = createFileRoute('/_public/gallery')({
 					path: '/gallery',
 					breadcrumb,
 				}),
+				...(images.length > 0 ? [imageGallerySchema(images, '/gallery')] : []),
 			],
 		});
 
@@ -40,9 +46,8 @@ export const Route = createFileRoute('/_public/gallery')({
 			...seo,
 			links: [
 				...seo.links,
-				// Gallery previews are served from Unsplash's imgix CDN.
-				{ rel: 'preconnect', href: 'https://images.unsplash.com' },
-				{ rel: 'dns-prefetch', href: 'https://images.unsplash.com' },
+				{ rel: 'preconnect', href: 'https://res.cloudinary.com' },
+				{ rel: 'dns-prefetch', href: 'https://res.cloudinary.com' },
 			],
 		};
 	},
@@ -50,12 +55,13 @@ export const Route = createFileRoute('/_public/gallery')({
 });
 
 function Gallery() {
-	const programs = Route.useLoaderData();
+	const images = Route.useLoaderData();
+	const backdrop = images[0] ?? null;
 
 	return (
 		<main>
-			<GalleryGrid programs={programs} />
-			<GalleryCta />
+			<GalleryGrid images={images} />
+			<GalleryCta backdrop={backdrop} />
 		</main>
 	);
 }

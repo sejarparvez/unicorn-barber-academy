@@ -128,6 +128,38 @@ export function webPageSchema({
 	};
 }
 
+/** Structured ImageObjects so gallery titles and alt text are machine-readable. */
+export function imageGallerySchema(
+	images: Array<{
+		src: string;
+		title: string;
+		alt: string;
+		width: number;
+		height: number;
+	}>,
+	path: string,
+): JsonLdObject {
+	const url = canonicalUrl(path);
+
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'ImageGallery',
+		'@id': `${url}#gallery`,
+		url: `${url}#gallery`,
+		name: 'Craft Preview & Gallery',
+		numberOfItems: images.length,
+		image: images.map((image) => ({
+			'@type': 'ImageObject',
+			url: image.src,
+			name: image.title,
+			caption: image.title,
+			description: image.alt,
+			width: image.width,
+			height: image.height,
+		})),
+	};
+}
+
 export function breadcrumbSchema(
 	items: Array<{ name: string; path: string }>,
 ): JsonLdObject {
@@ -225,7 +257,7 @@ export function courseSchema(
 		about: program.category,
 		coursePrerequisites: prerequisite,
 		educationalCredentialAwarded:
-			'NTVQF-aligned certificate recognised by the Bangladesh Technical Education Board (BTEB)',
+			'NTVQF-aligned certificate recognised by the National Skills Development Authority (NSDA)',
 		syllabusSections: program.curriculum.map((module) => ({
 			'@type': 'Syllabus',
 			name: module.title,

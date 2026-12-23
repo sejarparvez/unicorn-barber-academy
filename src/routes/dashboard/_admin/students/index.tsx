@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { StudentsTable } from '@/components/pages/dashboard/students/students-table';
 import { getAdminStudents } from '@/server/admin/enrollments';
 
-export const Route = createFileRoute('/dashboard/_admin/students')({
+export const Route = createFileRoute('/dashboard/_admin/students/')({
 	loader: () => getAdminStudents(),
 	head: () => ({
 		meta: [

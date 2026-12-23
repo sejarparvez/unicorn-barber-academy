@@ -1,21 +1,12 @@
 import { Dialog } from '@base-ui/react/dialog';
-import {
-	IconArrowUpRight,
-	IconChevronLeft,
-	IconChevronRight,
-	IconX,
-} from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
+import { IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react';
 import { Image } from '@unpic/react';
 import { useRef } from 'react';
-import type { ProgramOption } from '@/components/pages/programs/types';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { GalleryImage } from '@/data/gallery';
+import type { GalleryImage } from './types';
 
 type GalleryLightboxProps = {
 	images: GalleryImage[];
-	programs: ProgramOption[];
 	index: number | null;
 	onIndexChange: (index: number) => void;
 	onClose: () => void;
@@ -23,16 +14,12 @@ type GalleryLightboxProps = {
 
 export default function GalleryLightbox({
 	images,
-	programs,
 	index,
 	onIndexChange,
 	onClose,
 }: GalleryLightboxProps) {
 	const image = index === null ? undefined : images[index];
 	const hasMultiple = images.length > 1;
-	const program = image?.programSlug
-		? programs.find((item) => item.slug === image.programSlug)
-		: undefined;
 
 	const goTo = (direction: number) => {
 		if (index === null || images.length === 0) {
@@ -102,7 +89,7 @@ export default function GalleryLightbox({
 									From the floor
 								</p>
 								<Dialog.Title className="mt-1 truncate font-semibold text-lg text-foreground tracking-tight sm:text-xl">
-									{image.caption}
+									{image.title}
 								</Dialog.Title>
 								<Dialog.Description className="sr-only">
 									{image.alt}. Swipe or use the arrow keys to browse images.
@@ -169,49 +156,14 @@ export default function GalleryLightbox({
 						</div>
 
 						<footer className="flex flex-col gap-3 border-border/60 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-							<div className="flex min-w-0 items-center gap-3">
-								<Badge
-									variant="outline"
-									className="shrink-0 border-primary/30 text-[10px] sm:text-[11px] text-primary uppercase tracking-[0.16em]"
-								>
-									{image.category}
-								</Badge>
-								<p className="truncate text-muted-foreground text-xs">
-									{image.alt}
-								</p>
-							</div>
+							<p className="min-w-0 truncate text-muted-foreground text-xs">
+								{image.alt}
+							</p>
 
-							<div className="flex shrink-0 items-center justify-between gap-5 sm:justify-end">
-								<span className="font-mono text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
-									{String((index ?? 0) + 1).padStart(2, '0')} /{' '}
-									{String(images.length).padStart(2, '0')}
-								</span>
-
-								{image.programSlug ? (
-									<Link
-										to="/programs/$slug"
-										params={{ slug: image.programSlug }}
-										className="group inline-flex items-center gap-1.5 font-semibold text-[11px] text-primary uppercase tracking-[0.16em]"
-									>
-										{program?.title ?? 'Explore the program'}
-										<IconArrowUpRight
-											className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-											stroke={1.75}
-										/>
-									</Link>
-								) : (
-									<Link
-										to="/programs"
-										className="group inline-flex items-center gap-1.5 font-semibold text-[11px] text-primary uppercase tracking-[0.16em]"
-									>
-										Explore programs
-										<IconArrowUpRight
-											className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-											stroke={1.75}
-										/>
-									</Link>
-								)}
-							</div>
+							<span className="shrink-0 font-mono text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
+								{String((index ?? 0) + 1).padStart(2, '0')} /{' '}
+								{String(images.length).padStart(2, '0')}
+							</span>
 						</footer>
 					</Dialog.Popup>
 				)}

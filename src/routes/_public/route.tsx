@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router';
+import { FloatingWhatsApp } from '@/components/layout/floating-whatsapp';
 import Footer from '@/components/layout/footer';
 import Header from '@/components/layout/header';
 
@@ -14,6 +15,7 @@ function RouteComponent() {
 				<Outlet />
 			</div>
 			<Footer />
+			<FloatingWhatsApp />
 		</div>
 	);
 }

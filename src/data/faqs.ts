@@ -21,7 +21,7 @@ export const HOME_FAQS: FaqEntry[] = [
 	{
 		question: 'Are the certificates recognised?',
 		answer:
-			'Yes. Certificates are issued under the National Technical and Vocational Qualification Framework (NTVQF) and recognised by the Bangladesh Technical Education Board (BTEB).',
+			'Yes. Certificates are issued under the National Technical and Vocational Qualification Framework (NTVQF) and recognised by the National Skills Development Authority (NSDA).',
 	},
 	{
 		question: 'Do you offer payment plans?',
