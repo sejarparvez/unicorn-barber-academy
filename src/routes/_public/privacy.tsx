@@ -42,7 +42,7 @@ export const Route = createFileRoute('/_public/privacy')({
 	component: PrivacyPage,
 });
 
-const LAST_UPDATED = '30 November 2026';
+const LAST_UPDATED = '24 December 2026';
 
 const SECTIONS: LegalSectionMeta[] = [
 	{ id: 'collection', number: '01', title: 'Information we collect' },
@@ -97,7 +97,7 @@ function PrivacyPage() {
 					/>
 					<KeyTerm
 						term="Collected automatically"
-						description="Basic session details such as sign-in time and device information, stored to keep your account secure. We do not run analytics tracking."
+						description="Basic session details such as sign-in time and device information to keep your account secure, plus aggregated page-view statistics through Google Analytics to understand how the site is used."
 					/>
 				</ul>
 				<p>
@@ -196,9 +196,9 @@ function PrivacyPage() {
 
 			<LegalSection section={SECTIONS[5]}>
 				<p>
-					This site uses only essential cookies. We do not use analytics,
-					advertising or tracking cookies, and we do not ask for cookie consent
-					because nothing optional is stored.
+					This site uses essential cookies to keep your account secure and
+					Google Analytics cookies to understand how visitors use our public
+					pages. We do not use advertising cookies or sell analytics data.
 				</p>
 				<ul className="grid gap-3 sm:grid-cols-2">
 					<KeyTerm
@@ -209,11 +209,16 @@ function PrivacyPage() {
 						term="Security data"
 						description="Sign-in time and device details are stored with your session to protect your account."
 					/>
+					<KeyTerm
+						term="Analytics cookies"
+						description="Google Analytics sets _ga and related cookies to distinguish visitors and sessions on public pages. Dashboard and sign-in pages are excluded."
+					/>
 				</ul>
 				<p>
-					Blocking cookies will prevent you from signing in, but you can still
-					browse our programs and contact the academy. You can clear cookies at
-					any time through your browser settings.
+					Blocking analytics cookies will not prevent you from signing in or
+					browsing our programs. You can control or clear cookies at any time
+					through your browser settings, or opt out of Google Analytics using
+					Google&apos;s browser add-on.
 				</p>
 			</LegalSection>
 

@@ -1,7 +1,13 @@
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
+import { GoogleAnalytics } from '@/components/layout/google-analytics';
 import { Toaster } from '@/components/ui/sonner';
+import {
+	GA_SCRIPT_SRC,
+	gaBootstrapScript,
+	getMeasurementId,
+} from '@/lib/analytics';
 import { getSession } from '@/lib/auth.functions';
 import { organizationGraph } from '@/lib/schema';
 import { LLMS_TXT_LINK } from '@/lib/seo';
@@ -101,10 +107,24 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+	const measurementId = getMeasurementId();
+
 	return (
 		<html lang="en" dir="ltr">
 			<head>
 				<HeadContent />
+				{measurementId ? (
+					<>
+						<link rel="preconnect" href="https://www.googletagmanager.com" />
+						<script async src={`${GA_SCRIPT_SRC}?id=${measurementId}`} />
+						<script
+							// biome-ignore lint/security/noDangerouslySetInnerHtml: static gtag bootstrap with a validated measurement ID
+							dangerouslySetInnerHTML={{
+								__html: gaBootstrapScript(measurementId),
+							}}
+						/>
+					</>
+				) : null}
 			</head>
 			<body>
 				<a
@@ -115,6 +135,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				</a>
 				{children}
 				<Toaster richColors />
+				<GoogleAnalytics />
 				{import.meta.env.DEV ? (
 					<TanStackDevtools
 						config={{
